@@ -16,7 +16,12 @@ class LoginComponent extends Component
     public string $password = '';
 
     public bool $remember = false;
-
+    public function mount()
+    {
+        if (Auth::user()) {
+            return redirect()->route('dashboard');
+        }
+    }
     public function doLogin()
     {
         $this->validate();

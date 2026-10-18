@@ -2,49 +2,138 @@
 
 namespace App\Livewire;
 
+use App\Models\Opd;
+use App\Models\Platform;
+use App\Models\Post;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Throwable;
 
 class HomeComponent extends Component
 {
-    public array $posts = [];
+    #[Url(as: 'opd', except: '')]
+    public string $opd = '';
+    #[Url(as: 'platform', except: '')]
+    public string $platform = '';
 
-    public function mount()
+    public int $perPage = 10;
+
+    public function updatedOpd(): void
     {
-        $urls = ['https://www.tiktok.com/@leon.111219/video/7681679249559883021', 'https://www.tiktok.com/@princessqailula30/video/7671655071356030216?is_from_webapp=1&sender_device=pc', 'https://www.facebook.com/share/p/19omaCNXW1/', 'https://www.facebook.com/share/p/1Gg9n7ihHR/', 'https://www.facebook.com/share/v/1PMW7hJPFV/', 'https://youtu.be/fJRKLxvCJC8?si=ZjIcrx9JCzqV-hCM', 'https://www.tiktok.com/@kominfo.tanah.dat/video/7391706279091129606?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760', 'https://www.instagram.com/reel/DeCpj9-SM7q/?utm_source=ig_web_copy_link&cplk=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==', 'https://www.tiktok.com/@kominfo.tanah.dat/video/7371633690989874437?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760'];
-
-        $this->posts = collect($urls)->map(fn($url) => $this->buildEmbed(trim($url)))->filter()->values()->all();
+        $this->perPage = 10;
     }
 
-    public function placeholder()
+    public function updatedPlatform(): void
     {
-        return <<<'HTML'
-        <div class="py-5 text-center text-muted">Memuat konten...</div>
-        HTML;
+        $this->perPage = 10;
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += 10;
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['opd', 'platform']);
+        $this->perPage = 10;
     }
 
     public function render()
     {
-        return view('livewire.home-component');
+        $query = Post::with(['platform', 'user.opd'])
+            ->when($this->opd !== '', fn($q) => $q->whereHas('user', fn($u) => $u->where('opd_id', $this->opd)))
+            ->when($this->platform !== '', fn($q) => $q->where('platform_id', $this->platform))
+            ->latest();
+        $rows = $query->limit($this->perPage + 1)->get();
+        $hasMore = $rows->count() > $this->perPage;
+
+        $posts = $rows->take($this->perPage)->each(function ($post) {
+            $post->embed = $this->buildEmbed($post->url);
+        });
+
+        $opds = Opd::orderBy('name')->get(['id', 'name']);
+        $opdCounts = Post::join('users', 'users.id', '=', 'posts.user_id')->selectRaw('users.opd_id, count(*) as c')->groupBy('users.opd_id')->pluck('c', 'opd_id');
+
+        return view('livewire.home-component', [
+            'posts' => $posts,
+            'hasMore' => $hasMore,
+            'opds' => $opds,
+            'opdCounts' => $opdCounts,
+            'platforms' => Platform::all(),
+            'opdName' => $opds->firstWhere('id', (int) $this->opd)?->name ?? 'Semua OPD',
+        ]);
+    }
+
+    public function placeholder()
+    {
+        // [rasio, vertikal?] — variasi tinggi supaya terlihat seperti feed sungguhan
+        $cards = '';
+        foreach ([['16 / 9', false], ['9 / 16', true], ['16 / 9', false], ['4 / 5', false], ['16 / 9', false], ['9 / 16', true]] as [$ratio, $vertical]) {
+            $box = 'width:100%;aspect-ratio:' . $ratio . ';border-radius:12px;' . ($vertical ? 'max-width:325px;margin-inline:auto;' : '');
+
+            $cards .= '<article class="post" aria-hidden="true">' . '<div class="post-head">' . '<span class="sk" style="width:90px;height:14px"></span>' . '<span class="sk" style="width:120px;height:12px;margin-left:auto"></span>' . '</div>' . '<div class="post-body"><div class="sk" style="' . $box . '"></div></div>' . '</article>';
+        }
+
+        $chips = str_repeat('<span class="sk" style="width:86px;height:40px;border-radius:14px"></span>', 5);
+
+        return <<<HTML
+        <div aria-busy="true">
+            <style>
+                .sk {
+                    display: block;
+                    border-radius: 8px;
+                    background: linear-gradient(100deg,
+                        color-mix(in srgb, var(--ink, #0e1330) 7%, transparent) 30%,
+                        color-mix(in srgb, var(--ink, #0e1330) 15%, transparent) 50%,
+                        color-mix(in srgb, var(--ink, #0e1330) 7%, transparent) 70%);
+                    background-size: 250% 100%;
+                    animation: sk-shimmer 1.4s linear infinite;
+                }
+                @keyframes sk-shimmer {
+                    from { background-position: 150% 0; }
+                    to { background-position: -100% 0; }
+                }
+                @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+            </style>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-bottom:1.5rem">
+                <span class="sk" style="width:min(360px,100%);height:58px;border-radius:18px"></span>
+                {$chips}
+            </div>
+            <section class="feed">{$cards}</section>
+        </div>
+        HTML;
     }
 
     private function buildEmbed(string $url): ?array
     {
-        return match ($this->detectPlatform($url)) {
+        $key = 'embed:v2:' . md5($url);
+        $cached = Cache::get($key);
+
+        if ($cached !== null) {
+            return $cached === false ? null : $cached;
+        }
+
+        $embed = match ($this->detectPlatform($url)) {
             'youtube' => $this->youtube($url),
             'instagram' => $this->instagram($url),
             'tiktok' => $this->tiktok($url),
             'facebook' => $this->facebook($url),
             default => null,
         };
+
+        $ttl = $embed['unresolved'] ?? false ? now()->addMinutes(10) : now()->addDay();
+        Cache::put($key, $embed ?? false, $ttl);
+
+        return $embed;
     }
 
     private function detectPlatform(string $url): ?string
     {
         $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
-        $host = preg_replace('/^(www\.|m\.)/', '', $host);
+        $host = preg_replace('/^(www\.|m\.|web\.|mbasic\.|l\.)/', '', $host);
 
         return match (true) {
             in_array($host, ['youtube.com', 'youtu.be', 'music.youtube.com']) => 'youtube',
@@ -53,6 +142,12 @@ class HomeComponent extends Component
             in_array($host, ['facebook.com', 'fb.com', 'fb.watch']) => 'facebook',
             default => null,
         };
+    }
+    private function host(string $url): string
+    {
+        $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+
+        return preg_replace('/^(www\.|m\.|web\.|mbasic\.|l\.)/', '', $host);
     }
 
     // ---------- YouTube ----------
@@ -86,6 +181,7 @@ class HomeComponent extends Component
         ];
     }
 
+    // ---------- Instagram ----------
     private function instagram(string $url): ?array
     {
         if (str_contains(parse_url($url, PHP_URL_PATH) ?? '', '/share/')) {
@@ -122,17 +218,31 @@ class HomeComponent extends Component
             'src' => 'https://www.tiktok.com/player/v1/' . $m[2] . '?description=1&music_info=1&rel=0',
         ];
     }
+
+    // ---------- Facebook ----------
+    private function needsResolve(string $url): bool
+    {
+        return str_contains($url, '/share/') || $this->host($url) === 'fb.watch';
+    }
     private function facebook(string $url): array
     {
-        $final = $this->resolveRedirect($url);
-        $resolved = !str_contains($final, 'login') && !str_contains($final, '/share/');
-        $canonical = $this->cleanFacebookUrl($resolved ? $final : $url);
+        $canonical = $this->cleanFacebookUrl($url);
+
+        if ($this->needsResolve($canonical)) {
+            $canonical = $this->cleanFacebookUrl($this->resolveRedirect($canonical));
+        }
+
+        // masih share / fb.watch / halaman login => jangan dipakai di iframe
+        $unresolved = $this->needsResolve($canonical) || str_contains($canonical, '/login');
+
         $isVideo = (bool) preg_match('#/(watch|reel|videos)\b|/share/[vr]/#', $canonical);
 
         return [
             'platform' => 'facebook',
             'href' => $canonical,
             'type' => $isVideo ? 'video' : 'post',
+            'unresolved' => $unresolved,
+            'src' => 'https://www.facebook.com/plugins/' . ($isVideo ? 'video' : 'post') . '.php?' . http_build_query(['href' => $canonical, 'show_text' => 'true', 'width' => 500]),
         ];
     }
 
@@ -145,7 +255,10 @@ class HomeComponent extends Component
             unset($query[$k]);
         }
 
-        return ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? 'www.facebook.com') . ($parts['path'] ?? '/') . ($query ? '?' . http_build_query($query) : '');
+        $host = $this->host($url);
+        $host = $host === 'fb.watch' ? 'fb.watch' : 'www.facebook.com';
+
+        return 'https://' . $host . ($parts['path'] ?? '/') . ($query ? '?' . http_build_query($query) : '');
     }
 
     // ---------- Util ----------
@@ -154,7 +267,6 @@ class HomeComponent extends Component
         $key = 'resolve:' . md5($url);
         $failKey = 'resolve-fail:' . md5($url);
 
-        // sudah pernah berhasil
         if ($hit = Cache::get($key)) {
             return $hit;
         }
@@ -165,7 +277,8 @@ class HomeComponent extends Component
         $final = $url;
 
         try {
-            Http::timeout(5)
+            Http::timeout(3)
+                ->connectTimeout(2)
                 ->withHeaders(['User-Agent' => $ua])
                 ->withOptions([
                     'on_stats' => function ($stats) use (&$final) {
@@ -177,12 +290,22 @@ class HomeComponent extends Component
             // abaikan
         }
 
-        if ($final !== $url && !str_contains($final, 'login')) {
-            Cache::put($key, $final, now()->addDay()); // berhasil: simpan 1 hari
-        } else {
-            Cache::put($failKey, true, now()->addMinutes(10)); // gagal: istirahat 10 menit
+        // redirect ke login: tujuan asli kadang ada di ?next=
+        if (str_contains($final, 'login')) {
+            parse_str(parse_url($final, PHP_URL_QUERY) ?? '', $q);
+            if (!empty($q['next']) && !str_contains($q['next'], '/share/')) {
+                $final = $q['next'];
+            }
         }
 
-        return $final;
+        if ($final !== $url && !str_contains($final, 'login')) {
+            Cache::put($key, $final, now()->addDay());
+
+            return $final;
+        }
+
+        Cache::put($failKey, true, now()->addMinutes(10));
+
+        return $url; // gagal: selalu URL asli, bukan URL login
     }
 }

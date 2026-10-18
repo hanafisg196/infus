@@ -12,6 +12,7 @@ return new class extends Migration {
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
+            $table->string('judul');
             $table->text('url');
             $table->foreignId('user_id')->nullable()->constrained('users')->cascadeOnDelete();
             $table->foreignId('platform_id')->nullable()->constrained('platforms')->cascadeOnDelete();

@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Opd;
+use App\Models\Platform;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -67,6 +69,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('rahasia'),
+            'opd_id' => 1,
         ]);
         $admin->assignRole($adminRole);
 
@@ -74,7 +77,46 @@ class DatabaseSeeder extends Seeder
             'name' => 'Poster',
             'email' => 'poster@example.com',
             'password' => bcrypt('rahasia'),
+            'opd_id' => 2,
         ]);
         $poster->assignRole($posterRole);
+
+        $tiktok = Platform::create([
+            'name' => 'tiktok',
+        ]);
+        $youtube = Platform::create([
+            'name' => 'youtube',
+        ]);
+        $facebook = Platform::create([
+            'name' => 'facebook',
+        ]);
+        $instagram = Platform::create([
+            'name' => 'instagram',
+        ]);
+
+        Post::create([
+            'judul' => 'Contoh postingan1',
+            'url' => 'https://www.instagram.com/reel/DeorfhFhn6t/?utm_source=ig_web_copy_link&xtok=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==',
+            'user_id' => 2,
+            'platform_id' => $instagram->id,
+        ]);
+        Post::create([
+            'judul' => 'Contoh postingan1',
+            'url' => 'https://web.facebook.com/share/p/1Dab5eEtFW/',
+            'user_id' => 2,
+            'platform_id' => $facebook->id,
+        ]);
+        Post::create([
+            'judul' => 'Contoh postingan1',
+            'url' => 'https://www.tiktok.com/@kominfo.tanah.dat/video/7486632640603311365?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760',
+            'user_id' => 2,
+            'platform_id' => $tiktok->id,
+        ]);
+        Post::create([
+            'judul' => 'Contoh postingan1',
+            'url' => 'https://youtu.be/8hX3gMGCOGw?si=MOminSztJnO1jk9a',
+            'user_id' => 2,
+            'platform_id' => $youtube->id,
+        ]);
     }
 }

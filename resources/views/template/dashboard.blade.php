@@ -1111,9 +1111,22 @@
                 Lihat situs
             </a>
         </nav>
-        <div class="side-foot">
+        <div class="side-foot" style="display:flex;align-items:center;gap:10px;">
             <span class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
             <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+
+            <form method="POST" action="{{ route('logout') }}" style="margin-left:auto;">
+                @csrf
+                <button type="submit" title="Keluar" aria-label="Keluar"
+                    style="display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;"
+                    onmouseover="this.style.background='rgba(0,0,0,.06)'"
+                    onmouseout="this.style.background='transparent'">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                </button>
+            </form>
         </div>
     </aside>
 

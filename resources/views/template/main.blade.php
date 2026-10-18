@@ -10,11 +10,12 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
         rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
     <style>
         :root {
             --bg: #eef0f6;
-            --surface: #ffffff;
+            --surface: #fff;
             --ink: #0e1330;
             --muted: #5d6480;
             --line: #dadeea;
@@ -51,7 +52,6 @@
             padding-bottom: env(safe-area-inset-bottom, 0px);
         }
 
-        /* ---------- Latar: kisi titik halus ---------- */
         body::before {
             content: "";
             position: fixed;
@@ -59,8 +59,8 @@
             z-index: -1;
             background-image: radial-gradient(var(--line) 1px, transparent 1px);
             background-size: 22px 22px;
-            mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
             -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
+            mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
         }
 
         /* ---------- Navbar ---------- */
@@ -74,15 +74,15 @@
         }
 
         .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: .65rem;
             font-family: var(--display);
             font-weight: 800;
             font-size: 1.25rem;
             letter-spacing: -.03em;
             color: var(--ink);
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: .65rem;
         }
 
         .brand-mark {
@@ -91,14 +91,36 @@
             border-radius: 6px;
             background: conic-gradient(var(--yt) 0 25%, var(--ig) 0 50%, var(--tt) 0 75%, var(--fb) 0);
             transform: rotate(12deg);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-tagline {
+            font-family: inherit;
+            font-size: .62rem;
+            font-weight: 500;
+            letter-spacing: .02em;
+            color: var(--ink);
+            opacity: .6;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex: none;
         }
 
         .nav-links a {
+            margin-left: 1.25rem;
             color: var(--muted);
-            text-decoration: none;
             font-size: .9rem;
             font-weight: 500;
-            margin-left: 1.25rem;
+            text-decoration: none;
         }
 
         .nav-links a:hover {
@@ -111,29 +133,28 @@
         }
 
         .hero h1 {
+            max-width: 12ch;
+            margin: 0 0 1.5rem;
             font-family: var(--display);
             font-size: clamp(2.6rem, 8vw, 6rem);
             font-weight: 800;
             line-height: .95;
             letter-spacing: -.05em;
-            max-width: 12ch;
-            margin: 0 0 1.5rem;
         }
 
         .hero p {
-            color: var(--muted);
-            font-size: 1.15rem;
             max-width: 44ch;
             margin: 0;
+            color: var(--muted);
+            font-size: 1.15rem;
         }
 
-        /* Satu momen animasi: baris pelangi platform memanjang saat halaman dibuka */
         .hero-rule {
             display: flex;
-            height: 8px;
             gap: 6px;
-            margin-bottom: 2rem;
             max-width: 260px;
+            height: 8px;
+            margin-bottom: 2rem;
         }
 
         .hero-rule span {
@@ -166,13 +187,9 @@
             from {
                 transform: scaleX(0);
             }
-
-            to {
-                transform: scaleX(1);
-            }
         }
 
-        /* ---------- Bar filter ---------- */
+        /* ---------- Filter platform ---------- */
         .filter-bar {
             position: sticky;
             top: calc(env(safe-area-inset-top, 0px) + 61px);
@@ -186,9 +203,9 @@
         .filters {
             display: flex;
             gap: .5rem;
+            padding: 2px;
             overflow-x: auto;
             scrollbar-width: none;
-            padding: 2px;
         }
 
         .filters::-webkit-scrollbar {
@@ -196,20 +213,42 @@
         }
 
         .chip {
+            --c: var(--ink);
+            --on: var(--bg);
             display: inline-flex;
             align-items: center;
             gap: .5rem;
             flex: none;
+            padding: .55rem .95rem;
             border: 1px solid var(--line);
+            border-radius: 14px;
             background: var(--surface);
             color: var(--ink);
-            border-radius: 14px;
-            padding: .55rem .95rem;
             font-size: .92rem;
             font-weight: 600;
             cursor: pointer;
             user-select: none;
             transition: transform .15s, background-color .15s, color .15s, border-color .15s;
+        }
+
+        .chip[for="f-youtube"] {
+            --c: var(--yt);
+            --on: #fff;
+        }
+
+        .chip[for="f-instagram"] {
+            --c: var(--ig);
+            --on: #fff;
+        }
+
+        .chip[for="f-tiktok"] {
+            --c: var(--tt);
+            --on: #04201e;
+        }
+
+        .chip[for="f-facebook"] {
+            --c: var(--fb);
+            --on: #fff;
         }
 
         .chip:hover {
@@ -221,20 +260,20 @@
         }
 
         .chip .count {
-            font-size: .75rem;
-            font-weight: 600;
             padding: .08rem .45rem;
             border-radius: 99px;
             background: color-mix(in srgb, var(--ink) 9%, transparent);
             color: var(--muted);
+            font-size: .75rem;
+            font-weight: 600;
         }
 
         .dot {
+            flex: none;
             width: 9px;
             height: 9px;
             border-radius: 50%;
             background: var(--muted);
-            flex: none;
         }
 
         .dot.youtube {
@@ -253,68 +292,41 @@
             background: var(--fb);
         }
 
-        /* chip aktif: warna mengikuti platform */
-        body:has(#f-all:checked) label[for="f-all"],
-        body:has(#f-youtube:checked) label[for="f-youtube"],
-        body:has(#f-instagram:checked) label[for="f-instagram"],
-        body:has(#f-tiktok:checked) label[for="f-tiktok"],
-        body:has(#f-facebook:checked) label[for="f-facebook"] {
-            background: var(--ink);
-            border-color: var(--ink);
-            color: var(--bg);
+        body:has(#f-all:checked) .chip[for="f-all"],
+        body:has(#f-youtube:checked) .chip[for="f-youtube"],
+        body:has(#f-instagram:checked) .chip[for="f-instagram"],
+        body:has(#f-tiktok:checked) .chip[for="f-tiktok"],
+        body:has(#f-facebook:checked) .chip[for="f-facebook"] {
+            background: var(--c);
+            border-color: var(--c);
+            color: var(--on);
         }
 
-        body:has(#f-youtube:checked) label[for="f-youtube"] {
-            background: var(--yt);
-            border-color: var(--yt);
-            color: #fff;
-        }
-
-        body:has(#f-instagram:checked) label[for="f-instagram"] {
-            background: var(--ig);
-            border-color: var(--ig);
-            color: #fff;
-        }
-
-        body:has(#f-tiktok:checked) label[for="f-tiktok"] {
-            background: var(--tt);
-            border-color: var(--tt);
-            color: #04201e;
-        }
-
-        body:has(#f-facebook:checked) label[for="f-facebook"] {
-            background: var(--fb);
-            border-color: var(--fb);
-            color: #fff;
-        }
-
-        body:has(#f-all:checked) label[for="f-all"] .count,
-        body:has(#f-youtube:checked) label[for="f-youtube"] .count,
-        body:has(#f-instagram:checked) label[for="f-instagram"] .count,
-        body:has(#f-tiktok:checked) label[for="f-tiktok"] .count,
-        body:has(#f-facebook:checked) label[for="f-facebook"] .count {
+        body:has(#f-all:checked) .chip[for="f-all"] .count,
+        body:has(#f-youtube:checked) .chip[for="f-youtube"] .count,
+        body:has(#f-instagram:checked) .chip[for="f-instagram"] .count,
+        body:has(#f-tiktok:checked) .chip[for="f-tiktok"] .count,
+        body:has(#f-facebook:checked) .chip[for="f-facebook"] .count {
             background: rgba(255, 255, 255, .22);
             color: inherit;
         }
 
-        body:has(#f-youtube:checked) label[for="f-youtube"] .dot,
-        body:has(#f-instagram:checked) label[for="f-instagram"] .dot,
-        body:has(#f-tiktok:checked) label[for="f-tiktok"] .dot,
-        body:has(#f-facebook:checked) label[for="f-facebook"] .dot {
+        body:has(#f-youtube:checked) .chip[for="f-youtube"] .dot,
+        body:has(#f-instagram:checked) .chip[for="f-instagram"] .dot,
+        body:has(#f-tiktok:checked) .chip[for="f-tiktok"] .dot,
+        body:has(#f-facebook:checked) .chip[for="f-facebook"] .dot {
             background: currentColor;
         }
 
-        /* fokus keyboard */
-        body:has(#f-all:focus-visible) label[for="f-all"],
-        body:has(#f-youtube:focus-visible) label[for="f-youtube"],
-        body:has(#f-instagram:focus-visible) label[for="f-instagram"],
-        body:has(#f-tiktok:focus-visible) label[for="f-tiktok"],
-        body:has(#f-facebook:focus-visible) label[for="f-facebook"] {
+        body:has(#f-all:focus-visible) .chip[for="f-all"],
+        body:has(#f-youtube:focus-visible) .chip[for="f-youtube"],
+        body:has(#f-instagram:focus-visible) .chip[for="f-instagram"],
+        body:has(#f-tiktok:focus-visible) .chip[for="f-tiktok"],
+        body:has(#f-facebook:focus-visible) .chip[for="f-facebook"] {
             outline: 2px solid var(--fb);
             outline-offset: 2px;
         }
 
-        /* sembunyikan postingan platform lain */
         body:has(#f-youtube:checked) .post:not([data-platform="youtube"]),
         body:has(#f-instagram:checked) .post:not([data-platform="instagram"]),
         body:has(#f-tiktok:checked) .post:not([data-platform="tiktok"]),
@@ -322,9 +334,15 @@
             display: none;
         }
 
-        /* pesan kosong per platform */
         .empty-note {
             display: none;
+            margin-bottom: 5rem;
+            padding: 2.5rem 1.25rem;
+            border: 1.5px dashed var(--line);
+            border-radius: 16px;
+            color: var(--muted);
+            font-size: .95rem;
+            text-align: center;
         }
 
         body:has(#f-youtube:checked) .empty-note[data-for="youtube"],
@@ -334,10 +352,10 @@
             display: block;
         }
 
-        /* ---------- Feed (masonry via CSS columns) ---------- */
+        /* ---------- Feed (desktop: masonry kolom) ---------- */
         .feed {
-            column-gap: 1.5rem;
             column-count: 1;
+            column-gap: 1.5rem;
             padding-bottom: 5rem;
         }
 
@@ -353,6 +371,7 @@
             }
         }
 
+        /* ---------- Kartu ---------- */
         .post {
             --accent: var(--muted);
             break-inside: avoid;
@@ -361,8 +380,8 @@
             border: 1px solid var(--line);
             border-top: 4px solid var(--accent);
             border-radius: 22px 22px 16px 16px;
-            overflow: hidden;
             box-shadow: var(--shadow);
+            overflow: hidden;
         }
 
         .post[data-platform="youtube"] {
@@ -383,7 +402,10 @@
 
         .post-head {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
+            gap: .15rem .5rem;
+            min-width: 0;
             padding: .9rem 1.1rem .7rem;
             font-size: .9rem;
         }
@@ -391,6 +413,7 @@
         .post-head .name {
             display: inline-flex;
             align-items: center;
+            flex: none;
             gap: .55rem;
             font-family: var(--display);
             font-weight: 700;
@@ -402,22 +425,41 @@
             box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
         }
 
+        .post-opd {
+            min-width: 0;
+            max-width: 60%;
+            margin-left: auto;
+            color: var(--muted);
+            font-size: .8rem;
+            line-height: 1.3;
+            text-align: right;
+        }
+
+        .post-date {
+            flex-basis: 100%;
+            color: var(--muted);
+            font-size: .72rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
         .post-body {
             padding: 0 .85rem .85rem;
+            overflow: hidden;
         }
 
         .post-body iframe {
+            display: block;
             width: 100%;
             border: 0;
             border-radius: 12px;
-            display: block;
             background: var(--bg);
         }
 
         .post-body .ratio {
             border-radius: 12px;
-            overflow: hidden;
             background: var(--bg);
+            overflow: hidden;
         }
 
         .post-body blockquote {
@@ -426,37 +468,17 @@
 
         .post-body .instagram-media,
         .post-body .tiktok-embed {
+            width: 100% !important;
             min-width: 0 !important;
             max-width: 100% !important;
-            width: 100% !important;
         }
 
-        .empty-slot,
-        .empty-note {
-            border: 1.5px dashed var(--line);
-            border-radius: 16px;
-            padding: 2.5rem 1.25rem;
-            text-align: center;
-            color: var(--muted);
-            font-size: .95rem;
-            margin-bottom: 5rem;
+        .post-body :is(.fb-post, .fb-video),
+        .post-body :is(.fb-post, .fb-video) :is(span, iframe) {
+            max-width: 100% !important;
         }
 
         /* ---------- Mobile ---------- */
-        .post-body {
-            overflow: hidden;
-        }
-
-        /* embed Facebook tidak boleh melebar melewati kartu */
-        .post-body .fb-post,
-        .post-body .fb-video,
-        .post-body .fb-post span,
-        .post-body .fb-video span,
-        .post-body .fb-post iframe,
-        .post-body .fb-video iframe {
-            max-width: 100% !important;
-        }
-
         @keyframes opd-sheet {
             from {
                 transform: translateY(100%);
@@ -470,16 +492,84 @@
         }
 
         @media (max-width: 767.98px) {
+
             .feed {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-count: auto;
+                gap: .6rem;
+                align-items: stretch;
                 padding-bottom: 3rem;
             }
 
             .post {
-                margin-bottom: 1.1rem;
-                border-radius: 20px 20px 14px 14px;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+                margin: 0;
+                border-top-width: 3px;
+                border-radius: 16px 16px 12px 12px;
             }
 
-            /* tab platform: bisa digeser, ujung kanan memudar sebagai petunjuk */
+            .post:is([data-platform="instagram"],
+            [data-platform="facebook"]) {
+                grid-column: 1 / -1;
+            }
+
+            .post-body {
+                flex: 1;
+                padding: 0 .4rem .4rem;
+            }
+
+            .post:is([data-platform="instagram"],
+            [data-platform="facebook"]) .post-body {
+                padding: 0 .75rem .75rem;
+            }
+
+            .post-body iframe,
+            .post-body .ratio {
+                border-radius: 10px;
+            }
+
+            /* Header bertumpuk: platform > OPD > tanggal */
+            .post-head {
+                gap: .2rem;
+                padding: .6rem .6rem .5rem;
+                font-size: .8rem;
+            }
+
+            .post-head .post-opd {
+                order: 2;
+                flex-basis: 100%;
+                max-width: 100%;
+                margin-left: 0;
+                color: var(--ink);
+                font-size: .72rem;
+                font-weight: 600;
+                line-height: 1.3;
+                text-align: left;
+            }
+
+            .post-head .post-date {
+                order: 3;
+                font-size: .68rem;
+            }
+
+            /* Kartu lebar penuh: OPD di kanan, tanggal di bawah */
+            .post:is([data-platform="instagram"],
+            [data-platform="facebook"]) .post-head {
+                padding: .7rem .75rem .5rem;
+            }
+
+            .post:is([data-platform="instagram"],
+            [data-platform="facebook"]) .post-head .post-opd {
+                order: 1;
+                flex-basis: auto;
+                max-width: 62%;
+                margin-left: auto;
+                text-align: right;
+            }
+
             .filters {
                 margin-right: -12px;
                 padding-right: 28px;
@@ -491,7 +581,7 @@
                 min-height: 44px;
             }
 
-            /* dropdown OPD menjadi bottom sheet */
+            /* dropdown OPD jadi bottom sheet */
             .opd-dd {
                 max-width: none;
             }
@@ -508,13 +598,10 @@
             .opd-dd .opd-panel {
                 position: fixed;
                 z-index: 60;
-                top: auto;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                border-radius: 24px 24px 0 0;
-                border-bottom: 0;
+                inset: auto 0 0 0;
                 padding: .5rem .75rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+                border-bottom: 0;
+                border-radius: 24px 24px 0 0;
                 animation: opd-sheet .24s cubic-bezier(.2, .8, .2, 1);
             }
 
@@ -523,9 +610,9 @@
                 display: block;
                 width: 40px;
                 height: 4px;
+                margin: .35rem auto .8rem;
                 border-radius: 99px;
                 background: var(--line);
-                margin: .35rem auto .8rem;
             }
 
             .opd-dd .opd-list {
@@ -536,7 +623,6 @@
                 padding: .85rem .8rem;
             }
 
-            /* 16px mencegah iOS memperbesar layar saat mengetik */
             .opd-dd .opd-search {
                 font-size: 16px;
             }
@@ -548,17 +634,17 @@
 
         /* ---------- Footer ---------- */
         .site-foot {
-            border-top: 1px solid var(--line);
             padding: 2rem 0 3rem;
+            border-top: 1px solid var(--line);
             color: var(--muted);
             font-size: .9rem;
         }
 
         .site-foot a {
-            color: var(--ink);
-            text-decoration: none;
             margin-right: 1.25rem;
+            color: var(--ink);
             font-weight: 500;
+            text-decoration: none;
         }
 
         .site-foot a:hover {
@@ -575,6 +661,13 @@
                 animation: none !important;
             }
         }
+
+        @media (max-width: 575.98px) {
+            .nav-links a {
+                margin-left: .85rem;
+                font-size: .85rem;
+            }
+        }
     </style>
     @livewireStyles
 </head>
@@ -583,10 +676,19 @@
 
     <nav class="site-nav sticky-top">
         <div class="container py-3 d-flex align-items-center justify-content-between">
-            <a class="brand" href="#"><span class="brand-mark"></span>Infus</a>
+            <a class="brand" href="{{ route('home') }}">
+                <span class="brand-mark"></span>
+                <span class="brand-text">
+                    Infus
+                    <small class="brand-tagline">Informasi untuk Semua</small>
+                </span>
+            </a>
             <div class="nav-links d-none d-sm-block">
-                <a href="{{ route('dashboard') }}">Dahsboard</a>
-                <a href="{{ route('login') }}">Masuk</a>
+                @if (Auth::user())
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
+                @else
+                    <a href="{{ route('login') }}">Masuk</a>
+                @endif
             </div>
         </div>
     </nav>
@@ -612,71 +714,15 @@
             <div>&copy; 2026 Kominfo Tanah Datar </div>
         </div>
     </footer>
-    @livewireScriptConfig
+    @livewireScripts
     <div id="fb-root"></div>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous">
+    </script>
     <script async defer crossorigin="anonymous" src="https://connect.facebook.net/id_ID/sdk.js#xfbml=1&version=v26.0">
     </script>
     <script async src="https://www.instagram.com/embed.js"></script>
     <script async src="https://www.tiktok.com/embed.js"></script>
-    <script>
-        (function() {
-            // Tutup panel setelah memilih OPD, lalu reset pencarian
-            document.addEventListener('change', function(e) {
-                if (e.target.name !== 'opd') return;
-                var dd = e.target.closest('.opd-dd');
-                if (dd) dd.open = false;
-            });
-
-            // Klik di luar menutup panel
-            document.addEventListener('click', function(e) {
-                document.querySelectorAll('.opd-dd[open]').forEach(function(dd) {
-                    if (!dd.contains(e.target) || e.target === dd) dd.open = false;
-                });
-            });
-
-            // Esc menutup panel dan mengembalikan fokus ke tombol
-            document.addEventListener('keydown', function(e) {
-                if (e.key !== 'Escape') return;
-                var dd = document.querySelector('.opd-dd[open]');
-                if (dd) {
-                    dd.open = false;
-                    dd.querySelector('summary').focus();
-                }
-            });
-
-            // Saat dibuka: fokus ke kolom cari; saat ditutup: reset daftar
-            document.addEventListener('toggle', function(e) {
-                var dd = e.target;
-                if (!dd.classList || !dd.classList.contains('opd-dd')) return;
-                var s = dd.querySelector('.opd-search');
-                if (dd.open && s && window.matchMedia('(hover: hover)').matches) {
-                    setTimeout(function() {
-                        s.focus();
-                    }, 0);
-                }
-                if (!dd.open && s) {
-                    s.value = '';
-                    s.dispatchEvent(new Event('input', {
-                        bubbles: true
-                    }));
-                }
-            }, true);
-
-            // Cari OPD
-            document.addEventListener('input', function(e) {
-                if (!e.target.classList || !e.target.classList.contains('opd-search')) return;
-                var q = e.target.value.trim().toLowerCase();
-                var panel = e.target.closest('.opd-panel');
-                var shown = 0;
-                panel.querySelectorAll('.opd-option').forEach(function(o) {
-                    var hit = o.textContent.toLowerCase().indexOf(q) !== -1;
-                    o.style.display = hit ? '' : 'none';
-                    if (hit) shown++;
-                });
-                panel.querySelector('.opd-none').style.display = shown ? 'none' : 'block';
-            });
-        })();
-    </script>
 </body>
 
 </html>
