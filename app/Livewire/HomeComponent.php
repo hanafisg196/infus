@@ -32,7 +32,7 @@ class HomeComponent extends Component
 
     public function loadMore(): void
     {
-        $this->perPage += 10;
+        $this->perPage = min($this->perPage + 10, 100);
     }
 
     public function resetFilters(): void
@@ -109,7 +109,7 @@ class HomeComponent extends Component
 
     private function buildEmbed(string $url): ?array
     {
-        $key = 'embed:v2:' . md5($url);
+        $key = 'embed:v3:' . md5($url);
         $cached = Cache::get($key);
 
         if ($cached !== null) {
@@ -224,6 +224,16 @@ class HomeComponent extends Component
     {
         return str_contains($url, '/share/') || $this->host($url) === 'fb.watch';
     }
+    private function isEmbeddableFacebook(string $url): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH) ?? '';
+
+        if (in_array($path, ['', '/'], true) || str_contains($url, '/login')) {
+            return false;
+        }
+
+        return (bool) preg_match('#/(posts|videos|reel|watch|photos?|permalink\.php|story\.php)\b|/share/[pvr]/#', $path);
+    }
     private function facebook(string $url): array
     {
         $canonical = $this->cleanFacebookUrl($url);
@@ -232,8 +242,7 @@ class HomeComponent extends Component
             $canonical = $this->cleanFacebookUrl($this->resolveRedirect($canonical));
         }
 
-        // masih share / fb.watch / halaman login => jangan dipakai di iframe
-        $unresolved = $this->needsResolve($canonical) || str_contains($canonical, '/login');
+        $unresolved = $this->needsResolve($canonical) || str_contains($canonical, '/login') || !$this->isEmbeddableFacebook($canonical);
 
         $isVideo = (bool) preg_match('#/(watch|reel|videos)\b|/share/[vr]/#', $canonical);
 
