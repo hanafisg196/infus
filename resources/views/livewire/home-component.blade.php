@@ -1,6 +1,8 @@
 <div>
     <style>
-        /* ============ Filter (ikut tema dari layout: --bg, --surface, --ink, --line, --muted) ============ */
+        /* =====================================================
+           FILTER: variabel ikut tema layout (--bg, --surface, --ink, --line, --muted)
+           ===================================================== */
         .feed-filters {
             --fd-surface: var(--surface, #fff);
             --fd-field: var(--bg, #f5f6fa);
@@ -15,6 +17,29 @@
             align-items: center;
             gap: .75rem 1rem;
             margin-bottom: 1.5rem;
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+        .btn-biru {
+            background-color: #1e88e5;
+            border-color: #1e88e5;
+            color: #fff;
+        }
+
+        .btn-biru:hover,
+        .btn-biru:focus {
+            background-color: #1565c0;
+            border-color: #1565c0;
+            color: #fff;
+        }
+
+        .btn-biru:disabled {
+            background-color: #1e88e5;
+            border-color: #1e88e5;
+            opacity: .65;
         }
 
         /* ---- dropdown OPD ---- */
@@ -126,7 +151,7 @@
             background: var(--fd-surface);
             border: 1px solid var(--fd-border);
             border-radius: 20px;
-            box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .45);
+            box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .45);
             transform-origin: top center;
             animation: fd-pop .16s ease-out;
         }
@@ -252,10 +277,6 @@
             text-align: center;
         }
 
-        [x-cloak] {
-            display: none !important;
-        }
-
         /* ---- chip platform ---- */
         .plat-chips {
             display: flex;
@@ -330,17 +351,6 @@
             background: currentColor;
         }
 
-        .feed-empty {
-            column-span: all;
-            grid-column: 1 / -1;
-            padding: 2.5rem 1.25rem;
-            border: 1.5px dashed var(--line, #dadeea);
-            border-radius: 16px;
-            color: var(--muted, #5d6480);
-            font-size: .95rem;
-            text-align: center;
-        }
-
         /* ---- tombol reset filter ---- */
         .filter-reset {
             display: inline-flex;
@@ -351,7 +361,7 @@
             border: 1px dashed var(--fd-border);
             border-radius: 14px;
             background: transparent;
-            color: var(--fd-muted);
+            color: var(--fd-muted, #5d6480);
             font-size: .88rem;
             font-weight: 600;
             cursor: pointer;
@@ -391,13 +401,64 @@
             outline-offset: 2px;
         }
 
+        /* =====================================================
+           FEED
+           ===================================================== */
+        .feed-empty {
+            column-span: all;
+            grid-column: 1 / -1;
+            padding: 2.5rem 1.25rem;
+            border: 1.5px dashed var(--line, #dadeea);
+            border-radius: 16px;
+            color: var(--muted, #5d6480);
+            font-size: .95rem;
+            text-align: center;
+        }
+
         .feed-empty .filter-reset {
             margin-top: 1rem;
             border-style: solid;
             color: var(--ink, #0e1330);
         }
 
-        /* ============ Embed (tidak bergantung pada Bootstrap .ratio) ============ */
+        /* Performa: kartu di luar layar tidak dihitung layout & paint-nya.
+           Kalau layout kolom terasa bergeser, hapus blok ini saja. */
+        .feed .post {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 640px;
+        }
+
+        /* Judul: TANPA padding-bawah (penyebab baris ke-3 bocor di bawah line-clamp),
+           tinggi dikunci 2 baris, selalu di atas embed */
+        .feed .post .post-title {
+            position: relative;
+            z-index: 2;
+            margin: 0 !important;
+            padding: .15rem 1rem 0 !important;
+            font-size: .98rem;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: -.01em;
+            color: var(--ink, #0e1330);
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            overflow: hidden;
+            max-height: calc(1.35em * 2 + .15rem);
+        }
+
+        /* Embed dikurung di dalam body, jarak ke judul lewat margin */
+        .feed .post .post-body {
+            position: relative;
+            z-index: 1;
+            isolation: isolate;
+            overflow: hidden;
+            margin-top: .75rem;
+        }
+
+        /* ---- embed ---- */
         .embed-box {
             position: relative;
             width: 100%;
@@ -413,6 +474,14 @@
             margin-inline: auto;
         }
 
+        .embed-box.sk-tall {
+            aspect-ratio: 4 / 5;
+        }
+
+        .embed-shim {
+            position: relative;
+        }
+
         .embed-box iframe {
             position: absolute;
             inset: 0;
@@ -422,25 +491,24 @@
             border-radius: 0;
         }
 
-        /* ============ Shimmer placeholder ============ */
+        .embed-box iframe,
+        .embed-shim iframe {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+        }
+
+        .embed-box iframe {
+            position: absolute;
+        }
+
+        /* Placeholder: animasi opacity saja (jalan di GPU compositor, jauh lebih ringan
+           daripada menggeser background-position), berhenti setelah embed termuat */
         .sk,
         .embed-box::before,
         .embed-shim::before {
-            --sk-base: color-mix(in srgb, var(--ink, #0e1330) 7%, transparent);
-            --sk-hi: color-mix(in srgb, var(--ink, #0e1330) 15%, transparent);
-            background: linear-gradient(100deg, var(--sk-base) 30%, var(--sk-hi) 50%, var(--sk-base) 70%);
-            background-size: 250% 100%;
-            animation: sk-shimmer 1.4s linear infinite;
-        }
-
-        @keyframes sk-shimmer {
-            from {
-                background-position: 150% 0;
-            }
-
-            to {
-                background-position: -100% 0;
-            }
+            background: color-mix(in srgb, var(--ink, #0e1330) 9%, transparent);
+            animation: sk-pulse 1.4s ease-in-out infinite;
         }
 
         .sk {
@@ -456,27 +524,100 @@
             border-radius: 12px;
         }
 
-        .embed-shim {
-            position: relative;
+        .embed-box.is-loaded::before,
+        .embed-shim.is-loaded::before {
+            display: none;
+            animation: none;
         }
 
-        /* iframe transparan sebelum termuat, jadi shimmer terlihat; setelah termuat kontennya menutupi */
-        .embed-box iframe,
-        .embed-shim iframe {
-            position: relative;
-            z-index: 1;
-            background: transparent;
+        @keyframes sk-pulse {
+            50% {
+                opacity: .45;
+            }
         }
 
-        .embed-box iframe {
-            position: absolute;
+        /* holder saat postingan tidak bisa tampil */
+        .embed-holder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem;
+            min-height: 220px;
+            padding: 1.75rem 1.25rem;
+            border: 1.5px dashed var(--line, #dadeea);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--ink, #0e1330) 4%, transparent);
+            color: var(--muted, #5d6480);
+            font-size: .88rem;
+            text-align: center;
         }
 
-        .embed-box.sk-tall {
-            aspect-ratio: 4 / 5;
+        .embed-holder svg {
+            width: 34px;
+            height: 34px;
+            margin-bottom: .25rem;
+            opacity: .6;
         }
 
-        /* skeleton feed saat filter berganti */
+        .embed-holder strong {
+            color: var(--ink, #0e1330);
+            font-size: .95rem;
+        }
+
+        .embed-holder a {
+            margin-top: .5rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .embed-holder__actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem 1rem;
+            margin-top: .6rem;
+        }
+
+        .embed-holder__actions a {
+            margin-top: 0;
+        }
+
+        .holder-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .45rem 1rem;
+            border: 0;
+            border-radius: 999px;
+            background: #1e88e5;
+            color: #fff;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .15s, transform .15s;
+        }
+
+        .holder-btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .holder-btn:hover {
+            background: #1565c0;
+        }
+
+        .holder-btn:active {
+            transform: scale(.96);
+        }
+
+        .holder-btn:focus-visible {
+            outline: 3px solid color-mix(in srgb, #1e88e5 45%, transparent);
+            outline-offset: 2px;
+        }
+
+        /* skeleton saat filter berganti */
         .feed-wrap>.feed-skel {
             display: none;
         }
@@ -493,69 +634,220 @@
 
             .sk,
             .embed-box::before,
-            .embed-shim::before {
-                animation: none;
+            .embed-shim::before,
+            .opd-panel {
+                animation: none !important;
             }
         }
 
-        /* ============ Mobile ============ */
+        /* =====================================================
+           MOBILE
+           ===================================================== */
         @media (max-width: 767.98px) {
+
+            /* satu kolom */
+            .feed {
+                column-count: 1 !important;
+                columns: 1 !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+            }
+
+            .feed .post {
+                contain-intrinsic-size: auto 560px;
+            }
+
             .feed-wrap.is-loading>.feed-skel {
                 display: grid;
             }
 
-            /* YouTube (bukan Shorts) ikut memanjang ke bawah mengisi kartu,
-               supaya tingginya sama dengan kartu di sebelahnya (TikTok, dll) */
+            /* kartu */
+            .post {
+                min-width: 0;
+                width: 100%;
+                margin: 0 0 .9rem;
+                overflow: hidden;
+                break-inside: avoid;
+            }
+
+            .post-head {
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: .5rem;
+                padding: .7rem 1rem .1rem;
+            }
+
+            .post-head .name {
+                flex: none;
+            }
+
+            .post-head .post-opd {
+                flex: 1 1 0;
+                min-width: 0;
+                text-align: right;
+                font-size: .78rem;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+
+            .post>.d-flex {
+                min-width: 0;
+                padding: .25rem 1rem .4rem !important;
+            }
+
+            .post-date {
+                flex: none;
+                font-size: .78rem;
+            }
+
+            .post-open {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                min-height: 40px;
+                margin-left: auto;
+                padding: 0 0 0 .75rem;
+                font-size: .8rem !important;
+            }
+
+            .feed .post .post-title {
+                font-size: .94rem;
+            }
+
+            .feed .post .post-body {
+                margin-top: .6rem;
+            }
+
+            .post-body>div {
+                max-width: 100%;
+            }
+
+            .embed-box.is-vertical {
+                max-width: min(325px, 100%);
+            }
+
+            .embed-box iframe,
+            .embed-shim iframe {
+                max-width: 100%;
+                touch-action: pan-y;
+            }
+
+            .embed-holder {
+                min-height: 160px;
+                padding: 1.25rem 1rem;
+            }
+
             .post[data-platform="youtube"] .post-body {
                 display: flex;
                 flex-direction: column;
             }
 
             .post[data-platform="youtube"] .embed-box:not(.is-vertical) {
-                flex: 1 1 auto;
-                /* tinggi minimal tetap 16:9 */
+                flex: none;
             }
 
+            /* filter */
             .feed-filters {
-                flex-direction: column;
-                align-items: stretch;
-                gap: .75rem;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                gap: .6rem;
+                margin-bottom: 1rem;
             }
 
             .opd-dd {
+                grid-column: 1 / -1;
                 width: 100%;
+            }
+
+            .opd-dd summary {
+                gap: .7rem;
+                padding: .5rem .7rem .5rem .5rem;
+                border-radius: 16px;
+                min-height: 56px;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .opd-ico {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+            }
+
+            .opd-ico svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            .opd-text .val {
+                font-size: .95rem;
             }
 
             /* chip: satu baris, geser horizontal */
             .plat-chips {
-                flex: none;
+                grid-column: 1;
                 flex-wrap: nowrap;
-                margin-inline: -.75rem;
-                padding: 2px .75rem 2px .75rem;
+                gap: .4rem;
+                padding: 2px 0;
                 overflow-x: auto;
+                overscroll-behavior-x: contain;
+                scroll-snap-type: x proximity;
                 scrollbar-width: none;
-                -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-                mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+                -webkit-overflow-scrolling: touch;
             }
 
             .plat-chips::-webkit-scrollbar {
                 display: none;
             }
 
+            .plat-chips:last-child {
+                grid-column: 1 / -1;
+            }
+
             .plat-chip {
-                min-height: 44px;
+                min-height: 40px;
+                padding: .4rem .85rem;
+                border-radius: 12px;
+                font-size: .86rem;
+                scroll-snap-align: start;
+                -webkit-tap-highlight-color: transparent;
             }
 
+            /* reset: ikon bulat + badge */
             .filter-reset {
-                align-self: flex-start;
-                min-height: 44px;
+                grid-column: 2;
+                position: relative;
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 12px;
+                font-size: 0;
             }
 
-            /* dropdown jadi bottom sheet */
-            .opd-dd::before {
-                content: none !important;
+            .filter-reset svg {
+                width: 18px;
+                height: 18px;
             }
 
+            .filter-reset .cnt {
+                position: absolute;
+                top: -6px;
+                right: -6px;
+                min-width: 18px;
+                font-size: .68rem;
+                line-height: 18px;
+            }
+
+            .feed-empty .filter-reset {
+                width: auto;
+                height: auto;
+                padding: .55rem 1rem;
+                font-size: .88rem;
+                gap: .45rem;
+            }
+
+            /* bottom sheet OPD */
             .opd-dd[open] .opd-backdrop {
                 display: block;
                 position: fixed;
@@ -569,23 +861,30 @@
                 position: fixed;
                 z-index: 60;
                 inset: auto 0 0 0;
+                display: flex;
+                flex-direction: column;
+                max-height: 85vh;
+                max-height: 85dvh;
                 padding: .5rem .75rem calc(.75rem + env(safe-area-inset-bottom, 0px));
                 border-bottom: 0;
                 border-radius: 24px 24px 0 0;
+                overscroll-behavior: contain;
                 animation: fd-sheet .24s cubic-bezier(.2, .8, .2, 1);
             }
 
             .opd-dd .opd-panel::before {
                 content: "";
+                flex: none;
                 display: block;
                 width: 40px;
                 height: 4px;
-                margin: .3rem auto .5rem;
+                margin: .3rem auto .6rem;
                 border-radius: 99px;
                 background: var(--fd-border);
             }
 
             .opd-sheet-head {
+                flex: none;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -603,31 +902,45 @@
                 border-radius: 50%;
                 background: var(--fd-hover);
                 color: var(--fd-text);
-                font-size: 1.1rem;
+                font-size: 1.2rem;
                 line-height: 1;
             }
 
+            .opd-dd .opd-search {
+                flex: none;
+                font-size: 16px;
+                /* cegah auto-zoom iOS */
+                padding: .7rem .9rem;
+                margin-bottom: .6rem;
+            }
+
             .opd-dd .opd-list {
-                max-height: 52vh;
-                max-height: 52dvh;
+                flex: 1 1 auto;
+                min-height: 0;
+                max-height: none;
+                overflow-y: auto;
+                padding-bottom: .25rem;
             }
 
             .opd-dd .opd-option {
-                padding: .85rem .8rem;
-            }
-
-            .opd-dd .opd-search {
-                font-size: 16px;
-                /* cegah auto-zoom iOS */
+                min-height: 48px;
+                padding: .7rem .8rem;
+                -webkit-tap-highlight-color: transparent;
             }
 
             body:has(.opd-dd[open]) {
                 overflow: hidden;
             }
+
+            /* load more */
+            .load-more-wrap .btn {
+                width: 100%;
+                min-height: 48px;
+            }
         }
     </style>
 
-    {{-- ===== Filter: OPD + Platform ===== --}}
+    {{-- ===== Filter ===== --}}
     <div class="feed-filters">
         @php
             $opdNames = $opds->pluck('name')->map(fn($n) => mb_strtolower($n))->values();
@@ -729,151 +1042,51 @@
     <div class="feed-wrap" wire:loading.class="is-loading" wire:target="opd,platform,resetFilters">
         <section class="feed" id="feed">
             @forelse ($posts as $post)
-                @php $e = $post->embed; @endphp
+                @include('livewire.post-card', ['post' => $post, 'e' => $embeds[$post->id]])
+            @empty
+                <div class="feed-empty">
+                    Belum ada postingan untuk filter ini.
+                    @if ($opd !== '' || $platform !== '')
+                        <div>
+                            <button type="button" class="filter-reset" wire:click="resetFilters">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="1 4 1 10 7 10" />
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                                </svg>
+                                Reset filter
+                            </button>
+                        </div>
+                    @endif
+                </div>
+            @endforelse
+        </section>
 
-                @continue(!$e)
-
-                <article class="post" data-platform="{{ $e['platform'] }}" wire:key="post-{{ $post->id }}">
+        {{-- skeleton: tampil selagi filter OPD / platform diproses --}}
+        <section class="feed feed-skel" aria-hidden="true">
+            @foreach (['', 'is-vertical', '', 'sk-tall', '', 'is-vertical'] as $variant)
+                <article class="post">
                     <div class="post-head">
-                        <span class="name">
-                            <span class="dot {{ $e['platform'] }}"></span>{{ $post->platform->name }}
-                        </span>
-                        <span class="post-opd">{{ $post->user?->opd?->name ?? '-' }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center gap-2 px-3 py-2">
-                        <time class="post-date text-nowrap" datetime="{{ $post->created_at->toDateString() }}">
-                            {{ $post->created_at->translatedFormat('d M Y') }}
-                        </time>
-
-                        <a href="{{ $e['href'] }}" target="_blank" rel="noopener noreferrer"
-                            class="post-open small fw-semibold text-decoration-none text-reset opacity-75 text-nowrap"
-                            aria-label="Kunjungi postingan di {{ $post->platform->name }}">
-                            Kunjungi postingan ↗
-                        </a>
+                        <span class="sk" style="width:90px;height:14px"></span>
+                        <span class="sk" style="width:120px;height:12px;margin-left:auto"></span>
                     </div>
                     <div class="post-body">
-                        @switch($e['platform'])
-                            @case('youtube')
-                                <div class="embed-box {{ !empty($e['short']) ? 'is-vertical' : '' }}" wire:ignore
-                                    x-data="{ on: false }" x-data="{ on: false }"
-                                    x-intersect.margin.400px.once="on = true">
-                                    <template x-if="on">
-                                        <iframe src="{{ $e['src'] }}" title="Video YouTube"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                                    </template>
-                                </div>
-                            @break
-
-                            @case('instagram')
-                                <div class="embed-shim" wire:ignore style="min-height:600px" x-data="{
-                                    on: false,
-                                    h: 600,
-                                    onMsg(e) {
-                                        if (e.source !== this.$refs.f?.contentWindow) return;
-                                        try {
-                                            const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-                                            if (d && d.type === 'MEASURE' && d.details && d.details.height) {
-                                                this.h = Math.ceil(d.details.height);
-                                            }
-                                        } catch (_) {}
-                                    }
-                                }"
-                                    x-intersect.margin.400px.once="on = true" @message.window="onMsg($event)">
-                                    <template x-if="on">
-                                        <iframe x-ref="f" src="{{ $e['src'] }}" title="Postingan Instagram"
-                                            :height="h" scrolling="no" style="border:0;width:100%"
-                                            allow="encrypted-media; picture-in-picture; clipboard-write; fullscreen; local-network-access"
-                                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                                    </template>
-                                </div>
-                            @break
-
-                            @case('tiktok')
-                                <div class="embed-box is-vertical" x-data="{ on: false }"
-                                    x-intersect.margin.400px.once="on = true">
-                                    <template x-if="on">
-                                        <iframe src="{{ $e['src'] }}" title="TikTok"
-                                            allow="fullscreen; autoplay; accelerometer; gyroscope; encrypted-media; picture-in-picture; clipboard-write"
-                                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                                    </template>
-                                </div>
-                            @break
-
-                            @case('facebook')
-                                @php
-                                    $fbVideo = $e['type'] === 'video';
-                                    $fbHref = urlencode($e['href']);
-                                @endphp
-
-                                @if (!empty($e['unresolved']))
-                                    <a href="{{ $e['href'] }}" target="_blank" rel="noopener noreferrer"
-                                        class="feed-empty" style="display:block;text-decoration:none">
-                                        Lihat postingan di Facebook ↗
-                                    </a>
-                                @else
-                                    <div class="embed-shim" style="min-height:{{ $fbVideo ? 220 : 560 }}px"
-                                        x-data="{ on: false, w: 320 }"
-                                        x-intersect.margin.400px.once="w = Math.min(500, Math.max(180, Math.floor($el.clientWidth || 320))); on = true">
-                                        <template x-if="on">
-                                            <iframe title="Facebook" scrolling="no" allowfullscreen="true"
-                                                style="border:0;overflow:hidden"
-                                                :src="'https://www.facebook.com/plugins/{{ $fbVideo ? 'video' : 'post' }}.php?href={{ $fbHref }}&amp;show_text=true&amp;width=' +
-                                                w"
-                                                :height="{{ $fbVideo ? 'Math.round(w * 9 / 16)' : '560' }}"
-                                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
-                                                referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                                        </template>
-                                    </div>
-                                @endif
-                            @break
-                        @endswitch
+                        <div class="embed-box {{ $variant }}"></div>
                     </div>
                 </article>
-                @empty
-                    <div class="feed-empty">
-                        Belum ada postingan untuk filter ini.
-                        @if ($opd !== '' || $platform !== '')
-                            <div>
-                                <button type="button" class="filter-reset" wire:click="resetFilters">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <polyline points="1 4 1 10 7 10" />
-                                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                                    </svg>
-                                    Reset filter
-                                </button>
-                            </div>
-                        @endif
-                    </div>
-                @endforelse
-            </section>
-
-            {{-- skeleton: tampil selagi filter OPD / platform diproses --}}
-            <section class="feed feed-skel" aria-hidden="true">
-                @foreach (['', 'is-vertical', '', 'sk-tall', '', 'is-vertical'] as $variant)
-                    <article class="post">
-                        <div class="post-head">
-                            <span class="sk" style="width:90px;height:14px"></span>
-                            <span class="sk" style="width:120px;height:12px;margin-left:auto"></span>
-                        </div>
-                        <div class="post-body">
-                            <div class="embed-box {{ $variant }}"></div>
-                        </div>
-                    </article>
-                @endforeach
-            </section>
-        </div>
-
-        {{-- ===== Load more ===== --}}
-        @if ($hasMore)
-            <div class="text-center my-4 pb-4">
-                <button type="button" class="btn btn-outline-primary rounded-pill px-4" wire:click="loadMore"
-                    wire:loading.attr="disabled" wire:target="loadMore">
-                    <span wire:loading.remove wire:target="loadMore">Muat lebih banyak</span>
-                    <span wire:loading wire:target="loadMore">Memuat...</span>
-                </button>
-            </div>
-        @endif
-
+            @endforeach
+        </section>
     </div>
+
+    {{-- ===== Load more ===== --}}
+    @if ($hasMore)
+        <div class="load-more-wrap text-center my-4 pb-4">
+            <button type="button" class="btn rounded-pill px-4 text-white"
+                style="background-color: #1e88e5; border-color: #1e88e5;" wire:click="loadMore"
+                wire:loading.attr="disabled" wire:target="loadMore">
+                <span wire:loading.remove wire:target="loadMore">Muat lebih banyak</span>
+                <span wire:loading wire:target="loadMore">Memuat...</span>
+            </button>
+        </div>
+    @endif
+</div>

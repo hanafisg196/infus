@@ -316,6 +316,352 @@
             border-color: #fecdca;
             color: #b42318;
         }
+
+        /* ---- label + tombol tempel ---- */
+        .url-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+        }
+
+        .url-paste {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .3rem .7rem;
+            border: 1px solid var(--line, #dadeea);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--muted, #5d6480);
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color .15s, border-color .15s, transform .15s;
+        }
+
+        .url-paste .i {
+            width: 14px;
+            height: 14px;
+        }
+
+        .url-paste:hover {
+            color: var(--ink, #0e1330);
+            border-color: var(--ink, #0e1330);
+        }
+
+        .url-paste:active {
+            transform: scale(.95);
+        }
+
+        /* ---- tutorial ---- */
+        .tut {
+            margin-top: .75rem;
+            border: 1px dashed var(--line, #dadeea);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .tut-toggle {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            width: 100%;
+            padding: .7rem .85rem;
+            border: 0;
+            background: transparent;
+            color: var(--ink, #0e1330);
+            font-size: .88rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .tut-toggle .i {
+            width: 18px;
+            height: 18px;
+            flex: none;
+        }
+
+        .tut-toggle span {
+            flex: 1;
+        }
+
+        .tut-toggle .chev {
+            transition: transform .2s;
+        }
+
+        .tut-toggle .chev.up {
+            transform: rotate(180deg);
+        }
+
+        .tut-body {
+            padding: 0 .85rem .85rem;
+        }
+
+        .tut-tabs {
+            display: flex;
+            gap: .4rem;
+            margin-bottom: .75rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tut-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tut-tab {
+            --c: var(--ink, #0e1330);
+            flex: none;
+            padding: .4rem .8rem;
+            border: 1px solid var(--line, #dadeea);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--ink, #0e1330);
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .15s, color .15s, border-color .15s;
+        }
+
+        .tut-tab[data-p="youtube"] {
+            --c: var(--yt, #ff2d3f);
+        }
+
+        .tut-tab[data-p="instagram"] {
+            --c: var(--ig, #d6249f);
+        }
+
+        .tut-tab[data-p="tiktok"] {
+            --c: var(--tt, #00bfb3);
+        }
+
+        .tut-tab[data-p="facebook"] {
+            --c: var(--fb, #1877f2);
+        }
+
+        .tut-tab.on {
+            background: var(--c);
+            border-color: var(--c);
+            color: #fff;
+        }
+
+        .tut-steps {
+            --c: var(--ink, #0e1330);
+            display: grid;
+            gap: .6rem;
+            margin: 0 0 .75rem;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tut-steps[data-p="youtube"] {
+            --c: var(--yt, #ff2d3f);
+        }
+
+        .tut-steps[data-p="instagram"] {
+            --c: var(--ig, #d6249f);
+        }
+
+        .tut-steps[data-p="tiktok"] {
+            --c: var(--tt, #00bfb3);
+        }
+
+        .tut-steps[data-p="facebook"] {
+            --c: var(--fb, #1877f2);
+        }
+
+        .tut-step {
+            display: flex;
+            align-items: flex-start;
+            gap: .7rem;
+            padding: .6rem .7rem;
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--c) 9%, transparent);
+            opacity: 0;
+            animation: tut-in .3s ease-out forwards;
+        }
+
+        .tut-num {
+            flex: none;
+            width: 26px;
+            height: 26px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--c);
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .tut-step strong {
+            display: block;
+            font-size: .88rem;
+            line-height: 1.3;
+        }
+
+        .tut-step small {
+            display: block;
+            color: var(--muted, #5d6480);
+            font-size: .78rem;
+        }
+
+        .tut-note {
+            margin: 0 0 .7rem;
+            color: var(--muted, #5d6480);
+            font-size: .78rem;
+        }
+
+        .tut-note b {
+            color: var(--ink, #0e1330);
+        }
+
+        .tut-go {
+            width: 100%;
+            padding: .6rem 1rem;
+            border: 0;
+            border-radius: 12px;
+            background: #1e88e5;
+            color: #fff;
+            font-size: .86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .15s, transform .15s;
+        }
+
+        .tut-go:hover {
+            background: #1565c0;
+        }
+
+        .tut-go:active {
+            transform: scale(.97);
+        }
+
+        @keyframes tut-in {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tut-step {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
+        /* ---- tutorial: ramah mobile ---- */
+        .tut-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .35rem;
+            overflow: visible;
+        }
+
+        .tut-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .3rem;
+            min-height: 44px;
+            padding: 0 .25rem;
+            border-radius: 12px;
+            font-size: .78rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .tut-tab::before {
+            content: "";
+            flex: none;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--c);
+        }
+
+        .tut-tab.on::before {
+            background: #fff;
+        }
+
+        .tut-note {
+            padding: .7rem .85rem;
+            border-radius: 12px;
+            background: color-mix(in srgb, #1e88e5 10%, transparent);
+            color: var(--ink, #0e1330);
+            font-size: .85rem;
+            line-height: 1.45;
+        }
+
+        #in-url,
+        #ed-url {
+            font-size: 16px;
+            /* cegah auto-zoom iOS */
+        }
+
+        @media (max-width: 767.98px) {
+            .url-paste {
+                min-height: 36px;
+                padding: 0 .9rem;
+                font-size: .85rem;
+            }
+
+            .tut {
+                border-radius: 16px;
+            }
+
+            .tut-toggle {
+                min-height: 52px;
+                padding: .8rem 1rem;
+                font-size: .95rem;
+            }
+
+            .tut-body {
+                padding: 0 1rem 1rem;
+            }
+
+            .tut-step {
+                align-items: center;
+                gap: .8rem;
+                padding: .8rem .85rem;
+                border-radius: 14px;
+            }
+
+            .tut-num {
+                width: 32px;
+                height: 32px;
+                font-size: .95rem;
+            }
+
+            .tut-step strong {
+                font-size: .95rem;
+            }
+
+            .tut-step small {
+                font-size: .82rem;
+                line-height: 1.35;
+            }
+
+            .tut-go {
+                min-height: 48px;
+                border-radius: 14px;
+                font-size: .95rem;
+            }
+        }
+
+        /* layar sempit: tab jadi 2 kolom */
+        @media (max-width: 359.98px) {
+            .tut-tabs {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
     </style>
     @if (auth()->user()?->hasRole('admin'))
         <div x-data="{
@@ -1074,13 +1420,106 @@
                             </div>
 
                             <div class="field">
-                                <label for="in-url">Link postingan</label>
+                                <div class="url-label">
+                                    <label for="in-url">Link postingan</label>
+                                    <button type="button" class="url-paste"
+                                        x-on:click="navigator.clipboard.readText().then(t => $wire.set('url', t.trim())).catch(() => document.getElementById('in-url').focus())">
+                                        <svg class="i" viewBox="0 0 24 24">
+                                            <rect x="8" y="2" width="8" height="4" rx="1" />
+                                            <path
+                                                d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" />
+                                        </svg>
+                                        Tempel
+                                    </button>
+                                </div>
+
                                 <input id="in-url" type="url" inputmode="url" class="input"
-                                    autocomplete="off" placeholder="https://www.youtube.com/watch?v=…"
+                                    autocomplete="off"
+                                    placeholder="contoh : https://www.instagram.com/reel/DeqkUdMspSa/?utm_source=ig_web_copy_link&obrf=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA=="
                                     wire:model="url">
                                 @error('url')
                                     <p class="hint err">{{ $message }}</p>
                                 @enderror
+
+                                {{-- Tutorial ambil link --}}
+                                <div class="tut" wire:ignore x-data="{
+                                    show: false,
+                                    p: 'youtube',
+                                    map: @js($platforms->mapWithKeys(fn($x) => [$x->id => Str::slug($x->name)])),
+                                    tabs: [
+                                        { k: 'youtube', n: 'YouTube' },
+                                        { k: 'instagram', n: 'Instagram' },
+                                        { k: 'tiktok', n: 'TikTok' },
+                                        { k: 'facebook', n: 'Facebook' },
+                                    ],
+                                    steps: {
+                                        youtube: [
+                                            { t: 'Buka videonya', d: 'Di aplikasi YouTube atau browser.' },
+                                            { t: 'Ketuk Bagikan', d: 'Tombol panah di bawah judul video.' },
+                                            { t: 'Pilih Salin link', d: 'Link otomatis tersalin ke clipboard.' },
+                                        ],
+                                        instagram: [
+                                            { t: 'Buka postingan / reel', d: 'Pastikan akunnya tidak private.' },
+                                            { t: 'Ketuk ikon pesawat kertas', d: 'Ikon Bagikan di bawah postingan.' },
+                                            { t: 'Pilih Salin link', d: 'Link otomatis tersalin ke clipboard.' },
+                                        ],
+                                        tiktok: [
+                                            { t: 'Buka videonya', d: 'Di aplikasi TikTok.' },
+                                            { t: 'Ketuk Bagikan', d: 'Ikon panah di sisi kanan video.' },
+                                            { t: 'Pilih Salin tautan', d: 'Link otomatis tersalin ke clipboard.' },
+                                        ],
+                                        facebook: [
+                                            { t: 'Buka postingannya', d: 'Pastikan postingan bersifat publik.' },
+                                            { t: 'Ketuk Bagikan', d: 'Tombol di bawah postingan.' },
+                                            { t: 'Pilih Salin link', d: 'Link otomatis tersalin ke clipboard.' },
+                                        ],
+                                    }
+                                }"
+                                    x-effect="if (map[$wire.platformId]) p = map[$wire.platformId]">
+
+                                    <button type="button" class="tut-toggle" :aria-expanded="show"
+                                        x-on:click="show = !show; if (show) setTimeout(() => $el.closest('.tut').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 250)">
+                                        <svg class="i" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01" />
+                                        </svg>
+                                        <span>Bingung cara ambil link?</span>
+                                        <svg class="i chev" :class="show ? 'up' : ''" viewBox="0 0 24 24">
+                                            <path d="M6 9l6 6 6-6" />
+                                        </svg>
+                                    </button>
+
+                                    <div class="tut-body" x-show="show" x-collapse x-cloak>
+                                        <div class="tut-tabs" role="tablist">
+                                            <template x-for="t in tabs" :key="t.k">
+                                                <button type="button" role="tab" class="tut-tab"
+                                                    :data-p="t.k" :class="p === t.k ? 'on' : ''"
+                                                    :aria-selected="p === t.k" x-on:click="p = t.k"
+                                                    x-text="t.n"></button>
+                                            </template>
+                                        </div>
+
+                                        <ol class="tut-steps" :data-p="p">
+                                            <template x-for="(s, i) in steps[p]" :key="p + i">
+                                                <li class="tut-step" :style="'animation-delay:' + (i * 90) + 'ms'">
+                                                    <span class="tut-num" x-text="i + 1"></span>
+                                                    <div>
+                                                        <strong x-text="s.t"></strong>
+                                                        <small x-text="s.d"></small>
+                                                    </div>
+                                                </li>
+                                            </template>
+                                        </ol>
+
+                                        <p class="tut-note">💡 Semua platform sama: <b>Bagikan</b> → <b>Salin link</b>,
+                                            lalu balik ke sini dan ketuk tombol di bawah.</p>
+
+                                        <button type="button" class="tut-go"
+                                            x-on:click="navigator.clipboard.readText().then(t => { $wire.set('url', t.trim()); show = false }).catch(() => { show = false; document.getElementById('in-url').focus() })">
+                                            Tempel link dari clipboard
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <footer class="sheet-foot">
