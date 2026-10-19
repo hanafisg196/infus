@@ -421,7 +421,7 @@
                         </li>
                     @endforelse
                 </ul>
-                <div class="pager mt-3">
+                <div class="pager">
                     {{ $users->links() }}
                 </div>
             </section>
@@ -920,15 +920,29 @@
         </div>
     @else
         {{-- ===================== HALAMAN POSTINGAN (NON-ADMIN) ===================== --}}
-        <div x-data="{ open: false, tab: 'single' }" x-effect="document.body.style.overflow = open ? 'hidden' : ''"
-            x-on:buka-form.window="open = true; tab = 'single'" x-on:keydown.escape.window="open = false">
+        <div x-data="{
+            open: false,
+            editOpen: false,
+            deleteOpen: false,
+            tab: 'single',
+            closeAll() {
+                this.open = false;
+                this.editOpen = false;
+                this.deleteOpen = false;
+                $wire.resetForm();
+            },
+        }"
+            x-effect="document.body.style.overflow = (open || editOpen || deleteOpen) ? 'hidden' : ''"
+            x-on:buka-form.window="$wire.resetForm(); open = true; tab = 'single'"
+            x-on:post-updated.window="editOpen = false" x-on:post-deleted.window="deleteOpen = false"
+            x-on:keydown.escape.window="if (open || editOpen || deleteOpen) closeAll()">
 
             <header class="page-head">
                 <div>
                     <h1>Postingan</h1>
                     <p>Tambah dan kelola unggahan yang tampil di beranda.</p>
                 </div>
-                <button type="button" class="btn-main btn-add" x-on:click="open = true; tab = 'single'">
+                <button type="button" class="btn-main btn-add" x-on:click="$dispatch('buka-form')">
                     <svg class="i" viewBox="0 0 24 24">
                         <path d="M12 5v14M5 12h14" />
                     </svg>
@@ -939,24 +953,16 @@
             <section class="stats" aria-label="Ringkasan dan filter platform">
                 <button type="button" class="stat total on" aria-pressed="true">
                     <span>Semua platform</span>
-                    <strong>27</strong>
+                    <strong> {{ $postCount }}</strong>
                 </button>
-                <button type="button" class="stat p-youtube" aria-pressed="false">
-                    <span><i class="dot"></i>YouTube</span>
-                    <strong>7</strong>
-                </button>
-                <button type="button" class="stat p-instagram" aria-pressed="false">
-                    <span><i class="dot"></i>Instagram</span>
-                    <strong>7</strong>
-                </button>
-                <button type="button" class="stat p-tiktok" aria-pressed="false">
-                    <span><i class="dot"></i>TikTok</span>
-                    <strong>7</strong>
-                </button>
-                <button type="button" class="stat p-facebook" aria-pressed="false">
-                    <span><i class="dot"></i>Facebook</span>
-                    <strong>6</strong>
-                </button>
+                @foreach ($platforms as $pf)
+                    <button type="button" class="stat p-youtube" aria-pressed="false">
+                        <span><i class="dot"></i>{{ ucfirst($pf->name ?? '-') }}</span>
+                        <strong>
+                            {{ $pf->posts_count }}
+                        </strong>
+                    </button>
+                @endforeach
             </section>
 
             <section class="panel">
@@ -967,7 +973,7 @@
                             <path d="M21 21l-4.3-4.3" />
                         </svg>
                         <input type="search" class="input" placeholder="Cari postingan"
-                            aria-label="Cari postingan">
+                            aria-label="Cari postingan" wire:model.live.debounce.300ms="searchPost">
                     </div>
                 </div>
                 <ul class="items">
@@ -992,12 +998,24 @@
                             <time class="item-date" datetime="{{ $post->created_at->toDateString() }}">
                                 {{ $post->created_at->translatedFormat('d M Y') }}
                             </time>
-                            <button type="button" class="btn-del"
-                                aria-label="Hapus postingan {{ $post->user->opd->name ?? $post->user->name }}">
-                                <svg class="i" viewBox="0 0 24 24">
-                                    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
-                                </svg>
-                            </button>
+                            <div class="item-actions">
+                                <button type="button" class="btn-del"
+                                    aria-label="Edit postingan {{ $post->judul }}"
+                                    wire:click="detailPost('{{ encrypt($post->id) }}')" x-on:click="editOpen = true">
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" class="btn-del"
+                                    aria-label="Hapus postingan {{ $post->judul }}"
+                                    wire:click="confirmDeletePost('{{ encrypt($post->id) }}')"
+                                    x-on:click="deleteOpen = true">
+                                    <svg class="i" viewBox="0 0 24 24">
+                                        <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" />
+                                    </svg>
+                                </button>
+                            </div>
                         </li>
                     @empty
                         <li class="empty">
@@ -1008,16 +1026,7 @@
                 </ul>
 
                 <div class="pager">
-                    <nav aria-label="Halaman">
-                        <ul class="pagination">
-                            <li class="page-item disabled"><span class="page-link">&lsaquo;</span></li>
-                            <li class="page-item active"><span class="page-link">1</span></li>
-                            <li class="page-item"><a class="page-link" href="#">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#">3</a></li>
-                            <li class="page-item"><a class="page-link" href="#">4</a></li>
-                            <li class="page-item"><a class="page-link" href="#">&rsaquo;</a></li>
-                        </ul>
-                    </nav>
+                    {{ $posts->links() }}
                 </div>
             </section>
 
@@ -1083,6 +1092,104 @@
                             </button>
                         </footer>
                     </form>
+                </section>
+            </div>
+            {{-- Sheet Edit --}}
+            <div class="sheet-wrap" x-show="editOpen" x-cloak>
+                <div class="sheet-back" x-on:click="editOpen = false"></div>
+                <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-edit-title">
+                    <div class="sheet-grab" aria-hidden="true"></div>
+
+                    <header class="sheet-head">
+                        <h2 id="sheet-edit-title">Edit postingan</h2>
+                        <button type="button" class="x" x-on:click="editOpen = false" aria-label="Tutup">
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </button>
+                    </header>
+                    <form class="sheet-form" wire:submit.prevent="updatePost">
+                        <div class="sheet-body">
+                            <fieldset class="field">
+                                <legend>Platform</legend>
+                                <div class="plat-grid">
+                                    @foreach ($platforms as $platform)
+                                        <label class="plat p-{{ Str::slug($platform->name) }}"
+                                            wire:key="edit-plat-{{ $platform->id }}">
+                                            <input type="radio" value="{{ $platform->id }}"
+                                                wire:model="platformId">
+                                            <span class="tile"><i class="dot"></i>{{ $platform->name }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                @error('platformId')
+                                    <p class="hint err">{{ $message }}</p>
+                                @enderror
+                            </fieldset>
+
+                            <div class="field">
+                                <label for="ed-judul">Judul</label>
+                                <input id="ed-judul" class="input" autocomplete="off"
+                                    placeholder="Judul postingan" wire:model="judul">
+                                @error('judul')
+                                    <p class="hint err">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="field">
+                                <label for="ed-url">Link postingan</label>
+                                <input id="ed-url" type="url" inputmode="url" class="input"
+                                    autocomplete="off" placeholder="https://www.youtube.com/watch?v=…"
+                                    wire:model="url">
+                                @error('url')
+                                    <p class="hint err">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <footer class="sheet-foot">
+                            <button type="button" class="btn-ghost"
+                                x-on:click="editOpen = false; $wire.resetForm()">Batal</button>
+                            <button type="submit" class="btn-main" wire:loading.attr="disabled"
+                                wire:target="updatePost">
+                                <span wire:loading.remove wire:target="updatePost">Simpan perubahan</span>
+                                <span wire:loading wire:target="updatePost">Menyimpan…</span>
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
+
+            {{-- Sheet Hapus --}}
+            <div class="sheet-wrap" x-show="deleteOpen" x-cloak>
+                <div class="sheet-back" x-on:click="closeAll()"></div>
+                <section class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="sheet-delete-title">
+                    <div class="sheet-grab" aria-hidden="true"></div>
+
+                    <header class="sheet-head">
+                        <h2 id="sheet-delete-title">Hapus postingan</h2>
+                        <button type="button" class="x" x-on:click="closeAll()" aria-label="Tutup">
+                            <svg class="i" viewBox="0 0 24 24">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </button>
+                    </header>
+
+                    <div class="sheet-form">
+                        <div class="sheet-body">
+                            <p>Yakin ingin menghapus postingan <strong>{{ $deleteName }}</strong>?
+                                Tindakan ini tidak bisa dibatalkan.</p>
+                        </div>
+
+                        <footer class="sheet-foot">
+                            <button type="button" class="btn-ghost" x-on:click="closeAll()">Batal</button>
+                            <button type="button" class="btn-main btn-danger" wire:click="deletePost"
+                                wire:loading.attr="disabled" wire:target="deletePost">
+                                <span wire:loading.remove wire:target="deletePost">Hapus</span>
+                                <span wire:loading wire:target="deletePost">Menghapus…</span>
+                            </button>
+                        </footer>
+                    </div>
                 </section>
             </div>
         </div>

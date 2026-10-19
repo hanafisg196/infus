@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -29,5 +30,9 @@ class User extends Authenticatable
     public function opd(): BelongsTo
     {
         return $this->belongsTo(Opd::class);
+    }
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
     }
 }

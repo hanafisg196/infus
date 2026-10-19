@@ -66,7 +66,7 @@ class DashboardComponent extends Component
     }
     public function resetForm()
     {
-        $this->reset(['nama', 'email', 'password', 'opd', 'role', 'editId']);
+        $this->reset(['nama', 'email', 'password', 'opd', 'role', 'editId', 'judul', 'url', 'platformId']);
         $this->resetValidation();
     }
     public function updatingSearchUser()
@@ -182,30 +182,15 @@ class DashboardComponent extends Component
         session()->flash('success', 'Berhasil.');
         $this->dispatch('user-saved');
     }
-private function urlPatterns(): array
-{
-    return [
-        'youtube' => [
-            '#^https?://(www\.|m\.)?youtube\.com/watch\?(.*&)?v=[\w-]{11}#i',
-            '#^https?://(www\.|m\.)?youtube\.com/(shorts|live)/[\w-]{11}#i',
-            '#^https?://youtu\.be/[\w-]{11}#i',
-        ],
-        'instagram' => [
-            '#^https?://(www\.)?instagram\.com/(p|reel|reels|tv)/[\w-]+#i',
-        ],
-        'tiktok' => [
-            '#^https?://(www\.)?tiktok\.com/@[\w.]+/video/\d+#i',
-            '#^https?://(vm|vt)\.tiktok\.com/[\w-]+#i',
-        ],
-        'facebook' => [
-            '#^https?://(www\.|m\.|web\.)?facebook\.com/share/(p|v|r)/[\w-]+#i',
-            '#^https?://(www\.|m\.|web\.)?facebook\.com/[\w.]+/(posts|videos)/[\w-]+#i',
-            '#^https?://(www\.|m\.|web\.)?facebook\.com/reel/\d+#i',
-            '#^https?://(www\.|m\.|web\.)?facebook\.com/watch/?\?v=\d+#i',
-            '#^https?://fb\.watch/[\w-]+#i',
-        ],
-    ];
-}
+    private function urlPatterns(): array
+    {
+        return [
+            'youtube' => ['#^https?://(www\.|m\.)?youtube\.com/watch\?(.*&)?v=[\w-]{11}#i', '#^https?://(www\.|m\.)?youtube\.com/(shorts|live)/[\w-]{11}#i', '#^https?://youtu\.be/[\w-]{11}#i'],
+            'instagram' => ['#^https?://(www\.)?instagram\.com/(p|reel|reels|tv)/[\w-]+#i'],
+            'tiktok' => ['#^https?://(www\.)?tiktok\.com/@[\w.]+/video/\d+#i', '#^https?://(vm|vt)\.tiktok\.com/[\w-]+#i'],
+            'facebook' => ['#^https?://(www\.|m\.|web\.)?facebook\.com/share/(p|v|r)/[\w-]+#i', '#^https?://(www\.|m\.|web\.)?facebook\.com/[\w.]+/(posts|videos)/[\w-]+#i', '#^https?://(www\.|m\.|web\.)?facebook\.com/reel/\d+#i', '#^https?://(www\.|m\.|web\.)?facebook\.com/watch/?\?v=\d+#i', '#^https?://fb\.watch/[\w-]+#i'],
+        ];
+    }
     public function addPost()
     {
         $validated = $this->validate(
@@ -257,10 +242,96 @@ private function urlPatterns(): array
         session()->flash('success', 'Berhasil.');
         $this->dispatch('post-saved');
     }
+    public function detailPost(string $id)
+    {
+        $post = Post::where('user_id', Auth::id())->findOrFail(decrypt($id));
+
+        $this->resetValidation();
+        $this->editId = $post->id;
+        $this->judul = $post->judul;
+        $this->url = $post->url;
+        $this->platformId = $post->platform_id;
+    }
+
+    public function updatePost()
+    {
+        abort_unless($this->editId, 404);
+
+        $validated = $this->validate(
+            [
+                'judul' => ['required', 'string', 'max:255'],
+                'url' => [
+                    'required',
+                    'url',
+                    'max:2048',
+                    function (string $attribute, mixed $value, \Closure $fail) {
+                        $platform = Platform::find($this->platformId);
+
+                        if (!$platform) {
+                            return;
+                        }
+
+                        $patterns = $this->urlPatterns()[Str::slug($platform->name)] ?? [];
+
+                        foreach ($patterns as $pattern) {
+                            if (preg_match($pattern, $value)) {
+                                return;
+                            }
+                        }
+
+                        $fail("Link tidak sesuai dengan platform {$platform->name}.");
+                    },
+                ],
+                'platformId' => ['required', 'integer', 'exists:platforms,id'],
+            ],
+            [
+                'judul.required' => 'Judul wajib diisi.',
+                'url.required' => 'Link wajib diisi.',
+                'url.url' => 'Format link tidak valid.',
+                'platformId.required' => 'Pilih platform.',
+                'platformId.exists' => 'Platform tidak valid.',
+            ],
+        );
+
+        Post::where('user_id', Auth::id())
+            ->findOrFail($this->editId)
+            ->update([
+                'judul' => $validated['judul'],
+                'url' => $validated['url'],
+                'platform_id' => $validated['platformId'],
+            ]);
+
+        $this->reset(['judul', 'url', 'platformId', 'editId']);
+        $this->resetValidation();
+        session()->flash('success', 'Berhasil.');
+        $this->dispatch('post-updated');
+    }
+
+    public function confirmDeletePost(string $id)
+    {
+        $post = Post::where('user_id', Auth::id())->findOrFail(decrypt($id));
+
+        $this->deleteId = $post->id;
+        $this->deleteName = $post->judul;
+    }
+
+    public function deletePost()
+    {
+        abort_unless($this->deleteId, 404);
+
+        Post::where('user_id', Auth::id())->findOrFail($this->deleteId)->delete();
+
+        $this->resetPage('postsPage');
+        session()->flash('success', 'Berhasil.');
+
+        $this->reset(['deleteId', 'deleteName']);
+        $this->dispatch('post-deleted');
+    }
+
     public function render()
     {
         $userBuilder = User::query()->with(['roles', 'opd']);
-
+        $userId = Auth::user()->id;
         if ($this->searchUser) {
             $term = "%{$this->searchUser}%";
 
@@ -269,17 +340,27 @@ private function urlPatterns(): array
             });
         }
 
-        $postBuilder = Post::query()->with(['platform', 'user']);
+        $postBuilder = Post::query()
+            ->with(['platform', 'user'])
+            ->where('user_id', $userId);
 
         if ($this->searchPost) {
-            $postBuilder->where('title', 'like', "%{$this->searchPost}%");
+            $postBuilder->where('judul', 'like', "%{$this->searchPost}%");
         }
-
+        $postCount = Auth::user()->posts()->count();
+        $platforms = Platform::orderBy('id')
+            ->withCount([
+                'posts' => function ($query) use ($userId) {
+                    $query->where('user_id', $userId);
+                },
+            ])
+            ->get();
         return view('livewire.dashboard-component', [
             'users' => $userBuilder->latest()->paginate(10, pageName: 'usersPage'),
             'posts' => $postBuilder->latest()->paginate(10, pageName: 'postsPage'),
             'opds' => Opd::latest()->get(),
-            'platforms' => Platform::orderBy('id')->get(),
+            'postCount' => $postCount,
+            'platforms' => $platforms,
         ]);
     }
 }

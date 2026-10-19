@@ -51,12 +51,12 @@
             @enderror
         </div>
 
-        <div class="row">
+        {{-- <div class="row">
             <label class="check">
                 <input type="checkbox" name="remember" wire:model="remember"> Ingat saya
             </label>
             <a href="#">Lupa password?</a>
-        </div>
+        </div> --}}
 
         <button type="submit" class="btn-main" wire:loading.attr="disabled" wire:target="doLogin">
             <span wire:loading.remove wire:target="doLogin" style="display:inline-flex;align-items:center;gap:.5rem">

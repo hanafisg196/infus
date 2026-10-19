@@ -739,15 +739,23 @@
                             <span class="dot {{ $e['platform'] }}"></span>{{ $post->platform->name }}
                         </span>
                         <span class="post-opd">{{ $post->user?->opd?->name ?? '-' }}</span>
-                        <time class="post-date" datetime="{{ $post->created_at->toDateString() }}">
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2 px-3 py-2">
+                        <time class="post-date text-nowrap" datetime="{{ $post->created_at->toDateString() }}">
                             {{ $post->created_at->translatedFormat('d M Y') }}
                         </time>
-                    </div>
 
+                        <a href="{{ $e['href'] }}" target="_blank" rel="noopener noreferrer"
+                            class="post-open small fw-semibold text-decoration-none text-reset opacity-75 text-nowrap"
+                            aria-label="Kunjungi postingan di {{ $post->platform->name }}">
+                            Kunjungi postingan ↗
+                        </a>
+                    </div>
                     <div class="post-body">
                         @switch($e['platform'])
                             @case('youtube')
-                                <div class="embed-box {{ !empty($e['short']) ? 'is-vertical' : '' }}" x-data="{ on: false }"
+                                <div class="embed-box {{ !empty($e['short']) ? 'is-vertical' : '' }}" wire:ignore
+                                    x-data="{ on: false }" x-data="{ on: false }"
                                     x-intersect.margin.400px.once="on = true">
                                     <template x-if="on">
                                         <iframe src="{{ $e['src'] }}" title="Video YouTube"
@@ -758,7 +766,7 @@
                             @break
 
                             @case('instagram')
-                                <div class="embed-shim" style="min-height:600px" x-data="{
+                                <div class="embed-shim" wire:ignore style="min-height:600px" x-data="{
                                     on: false,
                                     h: 600,
                                     onMsg(e) {
@@ -775,7 +783,7 @@
                                     <template x-if="on">
                                         <iframe x-ref="f" src="{{ $e['src'] }}" title="Postingan Instagram"
                                             :height="h" scrolling="no" style="border:0;width:100%"
-                                            allow="encrypted-media; picture-in-picture; clipboard-write; fullscreen"
+                                            allow="encrypted-media; picture-in-picture; clipboard-write; fullscreen; local-network-access"
                                             referrerpolicy="strict-origin-when-cross-origin"></iframe>
                                     </template>
                                 </div>
@@ -867,4 +875,5 @@
                 </button>
             </div>
         @endif
+
     </div>

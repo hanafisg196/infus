@@ -66,21 +66,27 @@ class DatabaseSeeder extends Seeder
         $posterRole = Role::firstOrCreate(['name' => 'poster']);
 
         $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'admin@example.com',
+            'name' => 'Admin Kominfo',
+            'email' => 'adminkominfo@gmail.com',
             'password' => bcrypt('rahasia'),
             'opd_id' => 1,
         ]);
         $admin->assignRole($adminRole);
 
         $poster = User::create([
-            'name' => 'Poster',
-            'email' => 'poster@example.com',
+            'name' => 'Prokopim',
+            'email' => 'prokopim@gmail.com',
             'password' => bcrypt('rahasia'),
             'opd_id' => 2,
         ]);
         $poster->assignRole($posterRole);
-
+        $poster2 = User::create([
+            'name' => 'Kominfo',
+            'email' => 'kominfo@gmail.com',
+            'password' => bcrypt('rahasia'),
+            'opd_id' => 2,
+        ]);
+        $poster2->assignRole($posterRole);
         $tiktok = Platform::create([
             'name' => 'tiktok',
         ]);
@@ -109,13 +115,13 @@ class DatabaseSeeder extends Seeder
         Post::create([
             'judul' => 'Contoh postingan1',
             'url' => 'https://www.tiktok.com/@kominfo.tanah.dat/video/7486632640603311365?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760',
-            'user_id' => 2,
+            'user_id' => 3,
             'platform_id' => $tiktok->id,
         ]);
         Post::create([
             'judul' => 'Contoh postingan1',
             'url' => 'https://youtu.be/8hX3gMGCOGw?si=MOminSztJnO1jk9a',
-            'user_id' => 2,
+            'user_id' => 3,
             'platform_id' => $youtube->id,
         ]);
     }

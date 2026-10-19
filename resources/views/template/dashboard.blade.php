@@ -5,9 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <title>Dashboard — Postingan</title>
+    <title>Infus - Dashboard Postingan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="/assets/img/logo.png" type="image/x-icon">
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
         rel="stylesheet">
@@ -1088,7 +1089,9 @@
 
     {{-- Sidebar (desktop) --}}
     <aside class="side">
-        <a class="brand" href="{{ url('/dashboard') }}"><span class="brand-mark"></span>Infus</a>
+        <a class="brand" href="{{ url('/dashboard') }}">
+            <img src="{{ asset('/assets/img/logo.png') }}" alt="Logo Infus Informasi"
+                style="height: 50px; width: auto;">Dashboard</a>
         <nav aria-label="Navigasi utama">
             <a class="nav-i on" href="{{ url('/dashboard') }}">
                 @if (auth()->user()?->hasRole('admin'))
@@ -1133,7 +1136,10 @@
     {{-- Top bar (HP) --}}
     <header class="topbar">
         <div class="topbar-in">
-            <a class="brand" href="{{ url('/dashboard') }}"><span class="brand-mark"></span>Infus</a>
+            <a class="brand" href="{{ url('/dashboard') }}">
+                <img src="{{ asset('/assets/img/logo.png') }}" alt="Logo Infus Informasi"
+                    style="height: 50px; width: auto;">
+                </span>Infus</a>
         </div>
     </header>
 

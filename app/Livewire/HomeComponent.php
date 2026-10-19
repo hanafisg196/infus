@@ -13,6 +13,8 @@ use Throwable;
 
 class HomeComponent extends Component
 {
+    private int $httpBudget = 3;
+    private bool $deferred = false;
     #[Url(as: 'opd', except: '')]
     public string $opd = '';
     #[Url(as: 'platform', except: '')]
@@ -107,14 +109,19 @@ class HomeComponent extends Component
         HTML;
     }
 
+    private function embedKey(string $url): string
+    {
+        return 'embed:v4:' . md5($url);
+    }
+
     private function buildEmbed(string $url): ?array
     {
-        $key = 'embed:v3:' . md5($url);
-        $cached = Cache::get($key);
-
+        $cached = Cache::get($this->embedKey($url));
         if ($cached !== null) {
             return $cached === false ? null : $cached;
         }
+
+        $this->deferred = false;
 
         $embed = match ($this->detectPlatform($url)) {
             'youtube' => $this->youtube($url),
@@ -124,8 +131,12 @@ class HomeComponent extends Component
             default => null,
         };
 
-        $ttl = $embed['unresolved'] ?? false ? now()->addMinutes(10) : now()->addDay();
-        Cache::put($key, $embed ?? false, $ttl);
+        if ($this->deferred) {
+            return $embed;
+        }
+
+        $failed = $embed === null || ($embed['unresolved'] ?? false);
+        Cache::put($this->embedKey($url), $embed ?? false, $failed ? now()->addMinutes(10) : now()->addDays(30));
 
         return $embed;
     }
@@ -283,11 +294,19 @@ class HomeComponent extends Component
             return $url;
         }
 
+        // BATAS 1: jumlah HTTP per render
+        if ($this->httpBudget <= 0) {
+            $this->deferred = true; // hasil belum final, jangan di-cache
+            return $url;
+        }
+        $this->httpBudget--;
+
         $final = $url;
 
         try {
-            Http::timeout(3)
-                ->connectTimeout(2)
+            // BATAS 2: waktu tunggu per request
+            Http::timeout(2)
+                ->connectTimeout(1)
                 ->withHeaders(['User-Agent' => $ua])
                 ->withOptions([
                     'on_stats' => function ($stats) use (&$final) {
@@ -299,7 +318,6 @@ class HomeComponent extends Component
             // abaikan
         }
 
-        // redirect ke login: tujuan asli kadang ada di ?next=
         if (str_contains($final, 'login')) {
             parse_str(parse_url($final, PHP_URL_QUERY) ?? '', $q);
             if (!empty($q['next']) && !str_contains($q['next'], '/share/')) {
@@ -308,13 +326,13 @@ class HomeComponent extends Component
         }
 
         if ($final !== $url && !str_contains($final, 'login')) {
-            Cache::put($key, $final, now()->addDay());
+            Cache::put($key, $final, now()->addDays(30));
 
             return $final;
         }
 
         Cache::put($failKey, true, now()->addMinutes(10));
 
-        return $url; // gagal: selalu URL asli, bukan URL login
+        return $url;
     }
 }

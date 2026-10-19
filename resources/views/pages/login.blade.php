@@ -5,9 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <title>Masuk — Infus</title>
+    <title>Masuk — Dashboard Infus</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="/assets/img/logo.png" type="image/x-icon">
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
         rel="stylesheet">
@@ -311,7 +312,9 @@
 
 <body>
     <main class="login">
-        <a class="brand" href="{{ url('/') }}"><span class="brand-mark"></span>Infus</a>
+        <a class="brand" href="{{ url('/') }}">
+            <img src="{{ asset('/assets/img/logo.png') }}" alt="Logo Infus Informasi"
+                style="height: 50px; width: auto;">Infus</a>
         <h1>Masuk</h1>
         <p>Login untuk mengelola postingan yang tampil di beranda.</p>
         <livewire:login-component />

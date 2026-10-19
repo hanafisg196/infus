@@ -7,6 +7,13 @@
     <title>Beranda — Kumpulan Konten</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" href="/assets/img/logo.png" type="image/x-icon">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0e1330">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Infus">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="/assets/img/icon-192.png">
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
         rel="stylesheet">
@@ -677,7 +684,8 @@
     <nav class="site-nav sticky-top">
         <div class="container py-3 d-flex align-items-center justify-content-between">
             <a class="brand" href="{{ route('home') }}">
-                <span class="brand-mark"></span>
+                <img src="{{ asset('/assets/img/logo.png') }}" alt="Logo Infus Informasi"
+                    style="height: 50px; width: auto;">
                 <span class="brand-text">
                     Infus
                     <small class="brand-tagline">Informasi untuk Semua</small>
@@ -723,6 +731,13 @@
     </script>
     <script async src="https://www.instagram.com/embed.js"></script>
     <script async src="https://www.tiktok.com/embed.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(console.error);
+            });
+        }
+    </script>
 </body>
 
 </html>
