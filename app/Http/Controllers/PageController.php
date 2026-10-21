@@ -18,4 +18,8 @@ class PageController extends Controller
     {
         return view('pages.login');
     }
+    public function socialAcountSetup()
+    {
+        return view('pages.social-account-setup');
+    }
 }

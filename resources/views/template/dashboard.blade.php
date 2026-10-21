@@ -1089,11 +1089,11 @@
 
     {{-- Sidebar (desktop) --}}
     <aside class="side">
-        <a class="brand" href="{{ url('/dashboard') }}">
+        <a class="brand" href="{{ url('/dashboard/home') }}">
             <img src="{{ asset('/assets/img/logo.png') }}" alt="Logo Infus Informasi"
                 style="height: 50px; width: auto;">Dashboard</a>
         <nav aria-label="Navigasi utama">
-            <a class="nav-i on" href="{{ url('/dashboard') }}">
+            <a class="nav-i {{ request()->is('dashboard/home*') ? 'on' : '' }}" href="{{ url('/dashboard/home') }}">
                 @if (auth()->user()?->hasRole('admin'))
                     <svg class="i" viewBox="0 0 24 24">
                         <path
@@ -1107,6 +1107,17 @@
                     Postingan
                 @endif
             </a>
+
+            @if (auth()->user()?->hasRole('poster'))
+                <a class="nav-i {{ request()->is('dashboard/social-account*') ? 'on' : '' }}"
+                    href="{{ url('/dashboard/social-account') }}">
+                    <svg class="i" viewBox="0 0 24 24">
+                        <path
+                            d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                    Social Account
+                </a>
+            @endif
             <a class="nav-i" href="{{ url('/') }}" target="_blank" rel="noopener">
                 <svg class="i" viewBox="0 0 24 24">
                     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
@@ -1151,7 +1162,7 @@
 
     {{-- Tab bar (HP) --}}
     <nav class="tabbar" aria-label="Navigasi utama">
-        <a class="nav-i on" href="{{ url('/dashboard') }}">
+        <a class="nav-i on" href="{{ url('/dashboard/home') }}">
             @if (auth()->user()?->hasRole('admin'))
                 <svg class="i" viewBox="0 0 24 24">
                     <path

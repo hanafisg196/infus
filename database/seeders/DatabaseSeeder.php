@@ -100,29 +100,29 @@ class DatabaseSeeder extends Seeder
             'name' => 'instagram',
         ]);
 
-        Post::create([
-            'judul' => 'Contoh postingan1',
-            'url' => 'https://www.instagram.com/reel/DeorfhFhn6t/?utm_source=ig_web_copy_link&xtok=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==',
-            'user_id' => 2,
-            'platform_id' => $instagram->id,
-        ]);
-        Post::create([
-            'judul' => 'Contoh postingan1',
-            'url' => 'https://web.facebook.com/share/p/1Dab5eEtFW/',
-            'user_id' => 2,
-            'platform_id' => $facebook->id,
-        ]);
-        Post::create([
-            'judul' => 'Contoh postingan1',
-            'url' => 'https://www.tiktok.com/@kominfo.tanah.dat/video/7486632640603311365?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760',
-            'user_id' => 3,
-            'platform_id' => $tiktok->id,
-        ]);
-        Post::create([
-            'judul' => 'Contoh postingan1',
-            'url' => 'https://youtu.be/8hX3gMGCOGw?si=MOminSztJnO1jk9a',
-            'user_id' => 3,
-            'platform_id' => $youtube->id,
-        ]);
+        // Post::create([
+        //     'judul' => 'Contoh postingan1',
+        //     'url' => 'https://www.instagram.com/reel/DeorfhFhn6t/?utm_source=ig_web_copy_link&xtok=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==',
+        //     'user_id' => 2,
+        //     'platform_id' => $instagram->id,
+        // ]);
+        // Post::create([
+        //     'judul' => 'Contoh postingan1',
+        //     'url' => 'https://web.facebook.com/share/p/1Dab5eEtFW/',
+        //     'user_id' => 2,
+        //     'platform_id' => $facebook->id,
+        // ]);
+        // Post::create([
+        //     'judul' => 'Contoh postingan1',
+        //     'url' => 'https://www.tiktok.com/@kominfo.tanah.dat/video/7486632640603311365?is_from_webapp=1&sender_device=pc&web_id=7684641877291402760',
+        //     'user_id' => 3,
+        //     'platform_id' => $tiktok->id,
+        // ]);
+        // Post::create([
+        //     'judul' => 'Contoh postingan1',
+        //     'url' => 'https://youtu.be/8hX3gMGCOGw?si=MOminSztJnO1jk9a',
+        //     'user_id' => 3,
+        //     'platform_id' => $youtube->id,
+        // ]);
     }
 }

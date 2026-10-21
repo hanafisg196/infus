@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 Route::get('/', [PageController::class, 'index'])->name('home');
 Route::get('/login', [PageController::class, 'login'])->name('login');
-Route::get('/dashboard', [PageController::class, 'dashboard'])->name('dashboard');
+Route::get('/dashboard/home', [PageController::class, 'dashboard'])->name('dashboard');
 Route::post('/logout', function (Request $request) {
     Auth::logout();
     $request->session()->invalidate();
@@ -17,6 +17,7 @@ Route::post('/logout', function (Request $request) {
 })
     ->middleware('auth')
     ->name('logout');
+Route::get('/dashboard/social-account', [PageController::class, 'socialAcountSetup'])->name('socialAcountSetup');
 
 Route::get('/maintenance/clear-cache', function (Request $request) {
     abort_unless(hash_equals((string) config('app.maintenance_token'), (string) $request->query('token')), 403);
