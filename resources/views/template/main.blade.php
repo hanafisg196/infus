@@ -738,6 +738,29 @@
             });
         }
     </script>
+    <script>
+        (function () {
+            function report() {
+                var t = performance.getEntriesByType('navigation')[0] || {};
+                var res = performance.getEntriesByType('resource').map(function (r) {
+                    return { n: r.name.replace(location.origin, ''), d: Math.round(r.duration), init: Math.round(r.responseStart - r.startTime) };
+                });
+                var el = document.getElementById('__perf') || document.createElement('div');
+                el.id = '__perf';
+                el.style.display = 'none';
+                el.textContent = JSON.stringify({
+                    ttfb: Math.round((t.responseStart || 0) - (t.requestStart || 0)),
+                    response: Math.round((t.responseEnd || 0) - (t.responseStart || 0)),
+                    dcl: Math.round(t.domContentLoadedEventEnd || 0),
+                    load: Math.round(t.loadEventEnd || 0),
+                    res: res
+                });
+                document.body.appendChild(el);
+            }
+            if (document.readyState === 'complete') { setTimeout(report, 50); }
+            else { window.addEventListener('load', function () { setTimeout(report, 50); }); }
+        })();
+    </script>
 </body>
 
 </html>
